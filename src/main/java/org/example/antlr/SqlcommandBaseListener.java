@@ -92,6 +92,60 @@ public class SqlcommandBaseListener implements SqlcommandListener {
      * <p>The default implementation does nothing.</p>
      */
     @Override
+    public void enterWhere_generic_clause(SqlcommandParser.Where_generic_clauseContext ctx) {
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The default implementation does nothing.</p>
+     */
+    @Override
+    public void exitWhere_generic_clause(SqlcommandParser.Where_generic_clauseContext ctx) {
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The default implementation does nothing.</p>
+     */
+    @Override
+    public void enterWhere_id_clause(SqlcommandParser.Where_id_clauseContext ctx) {
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The default implementation does nothing.</p>
+     */
+    @Override
+    public void exitWhere_id_clause(SqlcommandParser.Where_id_clauseContext ctx) {
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The default implementation does nothing.</p>
+     */
+    @Override
+    public void enterAlphanumeric(SqlcommandParser.AlphanumericContext ctx) {
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The default implementation does nothing.</p>
+     */
+    @Override
+    public void exitAlphanumeric(SqlcommandParser.AlphanumericContext ctx) {
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The default implementation does nothing.</p>
+     */
+    @Override
     public void enterEveryRule(ParserRuleContext ctx) {
     }
 

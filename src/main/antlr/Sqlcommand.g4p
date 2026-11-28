@@ -1,1 +1,1 @@
-SELECT id, name, surname FROM user
+SELECT id FROM user WHERE _ID = id

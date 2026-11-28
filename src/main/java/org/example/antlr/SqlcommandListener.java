@@ -64,4 +64,46 @@ public interface SqlcommandListener extends ParseTreeListener {
      * @param ctx the parse tree
      */
     void exitSelector(SqlcommandParser.SelectorContext ctx);
+
+    /**
+     * Enter a parse tree produced by {@link SqlcommandParser#where_generic_clause}.
+     *
+     * @param ctx the parse tree
+     */
+    void enterWhere_generic_clause(SqlcommandParser.Where_generic_clauseContext ctx);
+
+    /**
+     * Exit a parse tree produced by {@link SqlcommandParser#where_generic_clause}.
+     *
+     * @param ctx the parse tree
+     */
+    void exitWhere_generic_clause(SqlcommandParser.Where_generic_clauseContext ctx);
+
+    /**
+     * Enter a parse tree produced by {@link SqlcommandParser#where_id_clause}.
+     *
+     * @param ctx the parse tree
+     */
+    void enterWhere_id_clause(SqlcommandParser.Where_id_clauseContext ctx);
+
+    /**
+     * Exit a parse tree produced by {@link SqlcommandParser#where_id_clause}.
+     *
+     * @param ctx the parse tree
+     */
+    void exitWhere_id_clause(SqlcommandParser.Where_id_clauseContext ctx);
+
+    /**
+     * Enter a parse tree produced by {@link SqlcommandParser#alphanumeric}.
+     *
+     * @param ctx the parse tree
+     */
+    void enterAlphanumeric(SqlcommandParser.AlphanumericContext ctx);
+
+    /**
+     * Exit a parse tree produced by {@link SqlcommandParser#alphanumeric}.
+     *
+     * @param ctx the parse tree
+     */
+    void exitAlphanumeric(SqlcommandParser.AlphanumericContext ctx);
 }
