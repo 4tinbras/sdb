@@ -15,14 +15,14 @@ public class SqlCommand {
     private String tableName;
     private List<String> commandTargetOperands;
     private List<String> commandValueOperands;
-    private Predicate<String> selectionPredicate;
+    private List<Predicate<String>> selectionPredicates;
 
     public SqlCommand(CommandType commandType, String tableName,
                       List<String> commandTargetOperands, List<String> commandValueOperands,
-                      Predicate<String> selectionPredicate) {
+                      List<Predicate<String>> selectionPredicates) {
         this.commandType = commandType;
         this.tableName = tableName;
-        this.selectionPredicate = selectionPredicate;
+        this.selectionPredicates = selectionPredicates;
         this.commandTargetOperands = commandTargetOperands;
         this.commandValueOperands = commandValueOperands;
     }
