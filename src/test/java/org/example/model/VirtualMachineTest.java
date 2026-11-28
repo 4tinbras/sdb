@@ -1,0 +1,50 @@
+package org.example.model;
+
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+import java.util.HashMap;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class VirtualMachineTest {
+
+
+    @Test
+    void givenSelectCommandAndValidTable_whenExecute_thenRunGetOnTheTable() {
+        KeyValueTable<Integer, String> table = Mockito.mock(KeyValueTable.class);
+        KeyValueTable.DataRecord dataRecord = Mockito.mock(KeyValueTable.DataRecord.class);
+        Mockito.when(table.getRecord(Mockito.eq(11))).thenReturn(dataRecord);
+        HashMap<String, KeyValueTable<Integer, String>> map = new HashMap<>();
+        map.put("table", table);
+
+        SqlCommand command = new SqlCommand(SqlCommand.CommandType.SELECT, "table", null, List.of("11"), null);
+        VirtualMachine virtualMachine = new VirtualMachine(map);
+        assertEquals(dataRecord, virtualMachine.execute(command));
+    }
+
+    @Test
+    void givenUnknownCommand_whenExecute_thenThrowAnException() {
+        KeyValueTable<Integer, String> table = Mockito.mock(KeyValueTable.class);
+        HashMap<String, KeyValueTable<Integer, String>> map = new HashMap<>();
+        map.put("table", table);
+
+        SqlCommand command = new SqlCommand(SqlCommand.CommandType.UPDATE, "unknown", null, null, null);
+        VirtualMachine virtualMachine = new VirtualMachine(map);
+        assertThrows(RuntimeException.class, () -> virtualMachine.execute(command));
+
+    }
+
+    @Test
+    void givenSelectCommandAndUnknownTable_whenExecute_thenThrowAnException() {
+        KeyValueTable<Integer, String> table = Mockito.mock(KeyValueTable.class);
+        HashMap<String, KeyValueTable<Integer, String>> map = new HashMap<>();
+        map.put("table", table);
+
+        SqlCommand command = new SqlCommand(SqlCommand.CommandType.SELECT, "unknown", null, null, null);
+        VirtualMachine virtualMachine = new VirtualMachine(map);
+        assertThrows(RuntimeException.class, () -> virtualMachine.execute(command));
+    }
+}
