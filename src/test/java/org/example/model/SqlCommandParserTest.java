@@ -20,6 +20,17 @@ class SqlCommandParserTest {
     }
 
     @Test
+    void givenValidSelectStmtWIthKeyClause_whenParse_thenCorrect() {
+        String validSqlSelectStmt = "SELECT id FROM user WHERE _ID = id";
+        SqlCommandParser parser = new SqlCommandParser();
+        SqlCommand outcome = parser.parseSqlCommand(validSqlSelectStmt);
+
+        assertEquals(SqlCommand.CommandType.SELECT, outcome.getCommandType());
+        assertEquals("id", outcome.getCommandTargetOperands().getFirst());
+        assertEquals("user", outcome.getTableName());
+    }
+
+    @Test
     void givenMultipleColsInSelectStmt_whenParse_thenCorrect() {
         String validSqlSelectStmt = "SELECT id, name, surname FROM user";
         SqlCommandParser parser = new SqlCommandParser();

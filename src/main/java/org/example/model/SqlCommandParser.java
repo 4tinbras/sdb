@@ -9,6 +9,7 @@ import org.example.antlr.SqlcommandLexer;
 import org.example.antlr.SqlcommandParser;
 
 import java.util.List;
+import java.util.Optional;
 
 public class SqlCommandParser extends SqlcommandBaseListener {
 
@@ -60,8 +61,10 @@ public class SqlCommandParser extends SqlcommandBaseListener {
                 .map(ParseTree::getText)
                 .toList();
 
+        Optional<ParseTree> indexOfFrom = ctx.children.stream().filter(item -> item.getText().equals("FROM")).findFirst();
+
         SqlCommand newCommand = new SqlCommand(
-                SqlCommand.CommandType.SELECT, ctx.getStop().getText(),
+                SqlCommand.CommandType.SELECT, ctx.children.get(ctx.children.indexOf(indexOfFrom.get()) + 1).getText(),
                 columnSelectors, null, null);
 
         return newCommand;
