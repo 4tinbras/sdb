@@ -2,8 +2,9 @@ package org.example.model;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.function.Predicate;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class SqlCommandParserTest {
 
@@ -21,13 +22,16 @@ class SqlCommandParserTest {
 
     @Test
     void givenValidSelectStmtWIthKeyClause_whenParse_thenCorrect() {
-        String validSqlSelectStmt = "SELECT id FROM user WHERE _ID = id";
+        String validSqlSelectStmt = "SELECT id FROM user WHERE _ID = 11";
         SqlCommandParser parser = new SqlCommandParser();
-        SqlCommand outcome = parser.parseSqlCommand(validSqlSelectStmt);
+        SqlCommand<Integer, String> outcome = parser.parseSqlCommand(validSqlSelectStmt);
 
         assertEquals(SqlCommand.CommandType.SELECT, outcome.getCommandType());
         assertEquals("id", outcome.getCommandTargetOperands().getFirst());
         assertEquals("user", outcome.getTableName());
+
+        Predicate<Integer> pred = outcome.getKeyPredicates().getFirst();
+        assertTrue(pred.test(11));
     }
 
     @Test

@@ -10,19 +10,23 @@ import java.util.function.Predicate;
 @RequiredArgsConstructor
 @Getter
 @EqualsAndHashCode
-public class SqlCommand {
+public class SqlCommand <K, V> {
     private CommandType commandType;
     private String tableName;
     private List<String> commandTargetOperands;
     private List<String> commandValueOperands;
-    private List<Predicate<String>> selectionPredicates;
+    private List<Predicate<K>> keyPredicates;
+    private List<Predicate<V>> valuePredicates;
 
     public SqlCommand(CommandType commandType, String tableName,
                       List<String> commandTargetOperands, List<String> commandValueOperands,
-                      List<Predicate<String>> selectionPredicates) {
+                      List<Predicate<K>> keyPredicates,
+                      List<Predicate<V>> valuePredicates
+    ) {
         this.commandType = commandType;
         this.tableName = tableName;
-        this.selectionPredicates = selectionPredicates;
+        this.keyPredicates = keyPredicates;
+        this.valuePredicates = valuePredicates;
         this.commandTargetOperands = commandTargetOperands;
         this.commandValueOperands = commandValueOperands;
     }

@@ -20,7 +20,7 @@ class VirtualMachineTest {
         HashMap<String, KeyValueTable<Integer, String>> map = new HashMap<>();
         map.put("table", table);
 
-        SqlCommand command = new SqlCommand(SqlCommand.CommandType.SELECT, "table", null, List.of("11"), null);
+        SqlCommand command = new SqlCommand(SqlCommand.CommandType.SELECT, "table", null, null, List.of("11"), null);
         VirtualMachine virtualMachine = new VirtualMachine(map);
         assertEquals(dataRecord, virtualMachine.execute(command));
     }
@@ -31,7 +31,7 @@ class VirtualMachineTest {
         HashMap<String, KeyValueTable<Integer, String>> map = new HashMap<>();
         map.put("table", table);
 
-        SqlCommand command = new SqlCommand(SqlCommand.CommandType.UPDATE, "unknown", null, null, null);
+        SqlCommand command = new SqlCommand(SqlCommand.CommandType.UPDATE, "unknown", null, null, null, null);
         VirtualMachine virtualMachine = new VirtualMachine(map);
         assertThrows(RuntimeException.class, () -> virtualMachine.execute(command));
 
@@ -43,7 +43,7 @@ class VirtualMachineTest {
         HashMap<String, KeyValueTable<Integer, String>> map = new HashMap<>();
         map.put("table", table);
 
-        SqlCommand command = new SqlCommand(SqlCommand.CommandType.SELECT, "unknown", null, null, null);
+        SqlCommand command = new SqlCommand(SqlCommand.CommandType.SELECT, "unknown", null, null, null, null);
         VirtualMachine virtualMachine = new VirtualMachine(map);
         assertThrows(RuntimeException.class, () -> virtualMachine.execute(command));
     }

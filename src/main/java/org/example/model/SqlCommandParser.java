@@ -10,6 +10,7 @@ import org.example.antlr.SqlcommandParser;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public class SqlCommandParser extends SqlcommandBaseListener {
 
@@ -63,9 +64,24 @@ public class SqlCommandParser extends SqlcommandBaseListener {
 
         Optional<ParseTree> indexOfFrom = ctx.children.stream().filter(item -> item.getText().equals("FROM")).findFirst();
 
-        SqlCommand newCommand = new SqlCommand(
+        Optional<ParseTree> indexOfWhere = ctx.children.stream().filter(item -> item.getText().equals("WHERE")).findFirst();
+
+        if (indexOfWhere.isPresent()) {
+            //if table is key-value - take specialized where first
+            String objectId = ctx.where_id_clause().getChild(2).getText();
+
+            Predicate<Integer> idPredicate = item -> item.equals(Integer.parseInt(objectId));
+
+            SqlCommand<Integer, String> newCommand = new SqlCommand<>(
+                    SqlCommand.CommandType.SELECT, ctx.children.get(ctx.children.indexOf(indexOfFrom.get()) + 1).getText(),
+                    columnSelectors, null, List.of(idPredicate), null);
+
+            return newCommand;
+        }
+
+        SqlCommand<Integer, String> newCommand = new SqlCommand<>(
                 SqlCommand.CommandType.SELECT, ctx.children.get(ctx.children.indexOf(indexOfFrom.get()) + 1).getText(),
-                columnSelectors, null, null);
+                columnSelectors, null, null, null);
 
         return newCommand;
     }
@@ -79,9 +95,9 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         List<String> columns = columnSelectors.subList(3, columnSelectors.indexOf("VALUES"));
         List<String> values = columnSelectors.subList(columnSelectors.indexOf("VALUES") + 1, columnSelectors.size());
 
-        SqlCommand newCommand = new SqlCommand(
+        SqlCommand<Integer, String> newCommand = new SqlCommand(
                 SqlCommand.CommandType.INSERT_INTO, ctx.getChild(2).getText(),
-                columns, values, null);
+                columns, values, null, null);
 
         return newCommand;
     }

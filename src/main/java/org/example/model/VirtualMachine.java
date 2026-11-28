@@ -21,7 +21,7 @@ public class VirtualMachine {
                     throw new RuntimeException("Table " + command.getTableName() + " not found");
                 }
 
-                return table.getRecord(Integer.parseInt(command.getCommandValueOperands().getFirst()));
+                return table.getRecord(Integer.parseInt((String) command.getCommandValueOperands().getFirst()));
             }
             default -> {
                 throw new RuntimeException("Unknown command type: " + command.getCommandType());
