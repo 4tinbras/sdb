@@ -30,7 +30,8 @@ public class Main {
 
             KeyValueTable<Integer, String>.DataRecord outcome = vm.execute(command);
 
-            IO.println(outcome.toString());
+            IO.println(outcome.getKey());
+            IO.println(outcome.getValue());
         }
     }
 }
