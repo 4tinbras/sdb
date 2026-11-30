@@ -5,24 +5,28 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Getter
 @EqualsAndHashCode
-public class SqlCommand {
+public class SqlCommand <K, V> {
     private CommandType commandType;
     private String tableName;
     private List<String> commandTargetOperands;
     private List<String> commandValueOperands;
-    private Predicate<String> selectionPredicate;
+    private Map<String, K> keyPredicates;
+    private Map<String, V> valuePredicates;
 
     public SqlCommand(CommandType commandType, String tableName,
                       List<String> commandTargetOperands, List<String> commandValueOperands,
-                      Predicate<String> selectionPredicate) {
+                      Map<String, K> keyPredicates,
+                      Map<String, V> valuePredicates
+    ) {
         this.commandType = commandType;
         this.tableName = tableName;
-        this.selectionPredicate = selectionPredicate;
+        this.keyPredicates = keyPredicates;
+        this.valuePredicates = valuePredicates;
         this.commandTargetOperands = commandTargetOperands;
         this.commandValueOperands = commandValueOperands;
     }

@@ -10,7 +10,7 @@ sqlstmt
     ;
 
 selectstmt
-    : SELECT selector FROM WORD
+    : SELECT selector FROM WORD (WHERE (where_id_clause)? (where_generic_clause)*)?
     ;
 
 insertstmt
@@ -22,16 +22,33 @@ selector
     | SELECT_ALL
     ;
 
+where_generic_clause
+    : alphanumeric EQUALS_SIGN SINGLE_QUOTE? alphanumeric SINGLE_QUOTE?
+    ;
+
+where_id_clause
+    : KEY_ID EQUALS_SIGN SINGLE_QUOTE? alphanumeric SINGLE_QUOTE?
+    ;
+
+alphanumeric
+    : 
+    (WORD|NUMBER)+
+    ;
+
 LIST_SEP: [,];
 SELECT_ALL: [*];
+EQUALS_SIGN: [=];
 SELECT: 'SELECT';
 FROM: 'FROM';
 INSERT: 'INSERT';
 INTO: 'INTO';
 VALUES: 'VALUES';
+WHERE: 'WHERE';
+KEY_ID: '_ID';
+SINGLE_QUOTE: '\'';
 
 WORD
-    : [a-z]+
+    : [a-zA-Z]+
     ;
 
 NUMBER
@@ -43,6 +60,6 @@ TABULATOR
     ;
 
 WHITESPACE: ' ' -> skip; // No idea why but space in normal regex is not matched
-Newline
+NEWLINE
     : ('\r' '\n'? | '\n') -> channel (HIDDEN)
     ;
