@@ -3,6 +3,7 @@ package org.example;
 import org.example.model.*;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Scanner;
 
 public class Main {
@@ -14,9 +15,12 @@ public class Main {
 
         SqlCommandParser parser = new SqlCommandParser();
 
-        VirtualMachine vm = new VirtualMachine();
+        SkipList<Integer, String> skipList = new SkipList<>(new SkipListNode<>(11, "11", 4, Instant.now().toEpochMilli()), 4);
+        KeyValueTable<Integer, String> table = new KeyValueTable<>(skipList, null, null);
+        HashMap<String, KeyValueTable<Integer, String>> knownTables = new HashMap<>();
+        knownTables.put("users", table);
 
-        SkipList<Integer, Integer> skipList = new SkipList<>(new SkipListNode<Integer, Integer>(11, 11, 4, Instant.now().toEpochMilli()), 4);
+        VirtualMachine vm = new VirtualMachine(knownTables);
 
         while (true) {
             IO.println(String.format("Please insert your command or use ctrl+d to terminate."));
