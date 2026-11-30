@@ -15,7 +15,7 @@ class KeyValueTableTest {
         SkipListNode<Integer, String> result = new SkipListNode<>(11, "bananas", 0, 10101L);
         Mockito.when(skipList.search(eq(11))).thenReturn(result);
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable(skipList, null, null);
+        KeyValueTable<Integer, String> subject = new KeyValueTable(skipList, null);
 
         assertEquals(result.key, subject.getRecord(11).key);
         assertEquals(result.value, subject.getRecord(11).value);
@@ -27,7 +27,7 @@ class KeyValueTableTest {
         SkipList<Integer, String> skipList = Mockito.mock(SkipList.class);
         Mockito.when(skipList.search(eq(11))).thenReturn(null);
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable(skipList, null, null);
+        KeyValueTable<Integer, String> subject = new KeyValueTable(skipList, null);
 
         assertEquals(null, subject.getRecord(11));
     }
