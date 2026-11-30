@@ -7,10 +7,9 @@ import java.nio.file.Path;
 
 @AllArgsConstructor
 @Getter
-public class KeyValueTable<K extends Comparable<? super K>, V> implements AutoCloseable {
+public class KeyValueTable<K extends Comparable<? super K>, V> {
 
     private SkipList<K, V> cacheTable;
-    private AppendOnlyLog appendOnlyLog;
     private Path mainFilePath;
 
     public DataRecord getRecord(K comparisonKey) {
@@ -22,10 +21,6 @@ public class KeyValueTable<K extends Comparable<? super K>, V> implements AutoCl
         return null;
     }
 
-    @Override
-    public void close() throws Exception {
-        appendOnlyLog.close();
-    }
 
     @Getter
     @AllArgsConstructor

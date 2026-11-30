@@ -16,7 +16,7 @@ public class Main {
         SqlCommandParser parser = new SqlCommandParser();
 
         SkipList<Integer, String> skipList = new SkipList<>(new SkipListNode<>(11, "11", 4, Instant.now().toEpochMilli()), 4);
-        KeyValueTable<Integer, String> table = new KeyValueTable<>(skipList, null, null);
+        KeyValueTable<Integer, String> table = new KeyValueTable<>(skipList, null);
         HashMap<String, KeyValueTable<Integer, String>> knownTables = new HashMap<>();
         knownTables.put("users", table);
 
