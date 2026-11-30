@@ -30,8 +30,12 @@ public class Main {
 
             KeyValueTable<Integer, String>.DataRecord outcome = vm.execute(command);
 
-            IO.println(outcome.getKey());
-            IO.println(outcome.getValue());
+            if (outcome != null) {
+                IO.println(outcome.getKey());
+                IO.println(outcome.getValue());
+            } else {
+                IO.println("Not found");
+            }
         }
     }
 }
