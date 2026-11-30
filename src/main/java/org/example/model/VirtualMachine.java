@@ -21,7 +21,6 @@ public class VirtualMachine {
                     throw new RuntimeException("Table " + command.getTableName() + " not found");
                 }
 
-                //TODO: Update to account for _ID clause
                 return table.getRecord((Integer) command.getKeyPredicates().get("_ID"));
             }
             default -> {
