@@ -9,8 +9,8 @@ import org.example.antlr.SqlcommandLexer;
 import org.example.antlr.SqlcommandParser;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.function.Predicate;
 
 public class SqlCommandParser extends SqlcommandBaseListener {
 
@@ -70,11 +70,9 @@ public class SqlCommandParser extends SqlcommandBaseListener {
             //if table is key-value - take specialized where first
             String objectId = ctx.where_id_clause().getChild(2).getText();
 
-            Predicate<Integer> idPredicate = item -> item.equals(Integer.parseInt(objectId));
-
             SqlCommand<Integer, String> newCommand = new SqlCommand<>(
                     SqlCommand.CommandType.SELECT, ctx.children.get(ctx.children.indexOf(indexOfFrom.get()) + 1).getText(),
-                    columnSelectors, null, List.of(idPredicate), null);
+                    columnSelectors, null, Map.of("_ID", Integer.parseInt(objectId)), null);
 
             return newCommand;
         }

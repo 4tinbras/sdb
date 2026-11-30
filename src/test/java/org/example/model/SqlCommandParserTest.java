@@ -2,9 +2,8 @@ package org.example.model;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.function.Predicate;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SqlCommandParserTest {
 
@@ -30,8 +29,8 @@ class SqlCommandParserTest {
         assertEquals("id", outcome.getCommandTargetOperands().getFirst());
         assertEquals("user", outcome.getTableName());
 
-        Predicate<Integer> pred = outcome.getKeyPredicates().getFirst();
-        assertTrue(pred.test(11));
+        Integer outcomeId = outcome.getKeyPredicates().get("_ID");
+        assertEquals(11, outcomeId);
     }
 
     @Test

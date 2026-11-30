@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Getter
@@ -15,13 +15,13 @@ public class SqlCommand <K, V> {
     private String tableName;
     private List<String> commandTargetOperands;
     private List<String> commandValueOperands;
-    private List<Predicate<K>> keyPredicates;
-    private List<Predicate<V>> valuePredicates;
+    private Map<String, K> keyPredicates;
+    private Map<String, V> valuePredicates;
 
     public SqlCommand(CommandType commandType, String tableName,
                       List<String> commandTargetOperands, List<String> commandValueOperands,
-                      List<Predicate<K>> keyPredicates,
-                      List<Predicate<V>> valuePredicates
+                      Map<String, K> keyPredicates,
+                      Map<String, V> valuePredicates
     ) {
         this.commandType = commandType;
         this.tableName = tableName;
