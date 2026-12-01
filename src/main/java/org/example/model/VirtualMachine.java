@@ -3,6 +3,7 @@ package org.example.model;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 
+import java.io.IOException;
 import java.util.HashMap;
 
 @RequiredArgsConstructor
@@ -11,7 +12,7 @@ public class VirtualMachine {
 
     private HashMap<String, KeyValueTable<Integer, String>> tables;
 
-    public KeyValueTable<Integer, String>.DataRecord execute(SqlCommand command) {
+    public KeyValueTable<Integer, String>.DataRecord execute(SqlCommand command) throws IOException {
 
         switch (command.getCommandType()) {
             case SELECT -> {
@@ -21,7 +22,6 @@ public class VirtualMachine {
                     throw new RuntimeException("Table " + command.getTableName() + " not found");
                 }
 
-                //TODO: Update to account for _ID clause
                 return table.getRecord((Integer) command.getKeyPredicates().get("_ID"));
             }
             default -> {

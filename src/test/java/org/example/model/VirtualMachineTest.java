@@ -3,6 +3,7 @@ package org.example.model;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -13,7 +14,7 @@ class VirtualMachineTest {
 
 
     @Test
-    void givenSelectCommandAndValidTable_whenExecute_thenRunGetOnTheTable() {
+    void givenSelectCommandAndValidTable_whenExecute_thenRunGetOnTheTable() throws IOException {
         KeyValueTable<Integer, String> table = Mockito.mock(KeyValueTable.class);
         KeyValueTable.DataRecord dataRecord = Mockito.mock(KeyValueTable.DataRecord.class);
         Mockito.when(table.getRecord(Mockito.eq(11))).thenReturn(dataRecord);
