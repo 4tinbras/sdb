@@ -58,6 +58,7 @@ public class AppendOnlyLog<K, V> implements AutoCloseable {
         }
     }
 
+    //TODO: needs similar method for reading all WALs in the directory
     public List<LogEntry<K, V>> readAllEntries() throws IOException {
         List<LogEntry<K, V>> entries = new ArrayList<>();
         for (String line : Files.readAllLines(Path.of(path.toString(), CURRENT_FILE))) {
