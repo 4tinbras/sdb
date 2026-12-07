@@ -1,21 +1,67 @@
 package org.example.model;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AppendOnlyLogTest {
+
+    @TempDir
+    File anotherTempDir;
+
+    @Test
+    void givenFileSizeNotOverflowing_whenWriteToFile_thenWriteToCurrentFile() throws Exception {
+        try (AppendOnlyLog<Integer, String> subject = new AppendOnlyLog<>(anotherTempDir.toPath(), new ObjectMapper(), 8192);) {
+            subject.writeToBuffer(new LogEntry<>(6, "temp"));
+
+            List<LogEntry<Integer, String>> result = subject.readAllEntries();
+            LogEntry<Integer,String> insertedEntry =
+                    result.stream().filter(item -> item.getKey().equals(6)).findFirst().get();
+            assertEquals("temp", insertedEntry.getValue());
+        }
+    }
+
+    //TODO: needs to grow beyond the buffer so that it was auto-flushed
+    @Test
+    void givenFileSizeOverflowing_whenWriteToFile_thenArchiveOldFileAndWriteToNewFile() throws Exception {
+        Clock clock = Clock.fixed(Instant.ofEpochMilli(110L), ZoneId.systemDefault());
+        int maxFileSize = 160;
+
+        try (AppendOnlyLog<Integer, String> subject = new AppendOnlyLog<>(anotherTempDir.toPath(), new ObjectMapper(), maxFileSize);) {
+            subject.writeToBuffer(
+                    new LogEntry<>(6, "very_long_string_so_that_it_eventually_got_pass_file_max_size"), String.valueOf(Instant.now(clock).toEpochMilli()));
+            subject.writeToBuffer(
+                    new LogEntry<>(7, "another_rather_lengthy_string_forcing_rolling_update_of_next_string_without_any_further_interaction"), String.valueOf(Instant.now(clock).toEpochMilli()));
+            subject.writeToBuffer(
+                    new LogEntry<>(9, "another_rather_lengthy_string_successfully_forcing_rolling_update_without_any_further_interaction"), String.valueOf(Instant.now(clock).toEpochMilli()));
+
+            List<LogEntry<Integer, String>> result = subject.readAllEntries();
+            assertEquals(1, result.size());
+
+            File rolloverFIle = new File(anotherTempDir.toPath().toString(), "db_wal_110");
+            assertTrue(rolloverFIle.exists());
+            assertTrue(rolloverFIle.length() > maxFileSize);
+
+            //TODO: add check for contents of previous WAL
+        }
+    }
 
     @Test
     void givenFilePresent_whenReadAll_thenReadFromFile() throws Exception {
         final Path pathWal = Paths.get("src/main/resources/");
 
-        try(AppendOnlyLog<Integer, String> subject = new AppendOnlyLog<>(pathWal, new ObjectMapper());) {
+        try (AppendOnlyLog<Integer, String> subject = new AppendOnlyLog<>(pathWal, new ObjectMapper(), 8192);) {
             List<LogEntry<Integer, String>> result = subject.readAllEntries();
 
             assertEquals(1, result.size());

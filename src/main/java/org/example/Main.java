@@ -21,7 +21,7 @@ public class Main {
 
         SqlCommandParser parser = new SqlCommandParser();
 
-        AppendOnlyLog wal = new AppendOnlyLog<>(pathWal, new ObjectMapper());
+        AppendOnlyLog wal = new AppendOnlyLog<>(pathWal, new ObjectMapper(), 8192);
 
         SkipList<Integer, String> skipList = new SkipList<>(new SkipListNode<>(11, "11", 4, Instant.now().toEpochMilli()), 4);
         KeyValueTable<Integer, String> table = new KeyValueTable<>(skipList, pathWal, wal);
