@@ -55,6 +55,18 @@ public class SqlcommandBaseListener implements SqlcommandListener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
+	@Override public void enterInsertkeyvaluestmt(SqlcommandParser.InsertkeyvaluestmtContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitInsertkeyvaluestmt(SqlcommandParser.InsertkeyvaluestmtContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
 	@Override public void enterSelector(SqlcommandParser.SelectorContext ctx) { }
 	/**
 	 * {@inheritDoc}

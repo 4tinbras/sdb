@@ -26,8 +26,9 @@ public class VirtualMachine {
             }
 
             case INSERT_INTO -> {
-                return table.saveRecord((Integer) command.getKeyPredicates().get("_ID"),
-                        (String) command.getValuePredicates().get("_VALUE"));
+                Integer key = Integer.parseInt(command.getKeyPredicates().get("_ID").toString());
+
+                return table.saveRecord(key, (String) command.getValuePredicates().get("_VALUE"));
             }
 
             default -> {

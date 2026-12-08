@@ -7,6 +7,7 @@ package org.example.antlr;
 sqlstmt
     : selectstmt
     | insertstmt
+    | insertkeyvaluestmt
     ;
 
 selectstmt
@@ -14,7 +15,11 @@ selectstmt
     ;
 
 insertstmt
-    : INSERT INTO WORD ('(' WORD (LIST_SEP WORD)* ')')? VALUES '(' WORD (LIST_SEP WORD)* ')'
+    : INSERT INTO WORD ('(' alphanumeric (LIST_SEP alphanumeric)* ')')? VALUES '(' alphanumeric (LIST_SEP alphanumeric)* ')'
+    ;
+
+insertkeyvaluestmt
+    : INSERT INTO WORD ('(' KEY_ID LIST_SEP VALUE_ID ')')? VALUES '(' alphanumeric (LIST_SEP alphanumeric)* ')'
     ;
 
 selector
@@ -45,6 +50,7 @@ INTO: 'INTO';
 VALUES: 'VALUES';
 WHERE: 'WHERE';
 KEY_ID: '_ID';
+VALUE_ID: '_VALUE';
 SINGLE_QUOTE: '\'';
 
 WORD
