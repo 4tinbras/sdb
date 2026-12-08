@@ -27,6 +27,19 @@ class VirtualMachineTest {
     }
 
     @Test
+    void givenInsertCommandAndValidTable_whenExecute_thenRunGetOnTheTable() throws IOException {
+        KeyValueTable<Integer, String> table = Mockito.mock(KeyValueTable.class);
+        KeyValueTable.DataRecord dataRecord = Mockito.mock(KeyValueTable.DataRecord.class);
+        Mockito.when(table.saveRecord(Mockito.eq(11), Mockito.anyString())).thenReturn(dataRecord);
+        HashMap<String, KeyValueTable<Integer, String>> map = new HashMap<>();
+        map.put("table", table);
+
+        SqlCommand<Integer, String> command = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table", null, null, Map.of("_ID", 11), Map.of("_VALUE", "value"));
+        VirtualMachine virtualMachine = new VirtualMachine(map);
+        assertEquals(dataRecord, virtualMachine.execute(command));
+    }
+
+    @Test
     void givenUnknownCommand_whenExecute_thenThrowAnException() {
         KeyValueTable<Integer, String> table = Mockito.mock(KeyValueTable.class);
         HashMap<String, KeyValueTable<Integer, String>> map = new HashMap<>();

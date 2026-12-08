@@ -40,6 +40,16 @@ public interface SqlcommandListener extends ParseTreeListener {
 	 */
 	void exitInsertstmt(SqlcommandParser.InsertstmtContext ctx);
 	/**
+	 * Enter a parse tree produced by {@link SqlcommandParser#insertkeyvaluestmt}.
+	 * @param ctx the parse tree
+	 */
+	void enterInsertkeyvaluestmt(SqlcommandParser.InsertkeyvaluestmtContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link SqlcommandParser#insertkeyvaluestmt}.
+	 * @param ctx the parse tree
+	 */
+	void exitInsertkeyvaluestmt(SqlcommandParser.InsertkeyvaluestmtContext ctx);
+	/**
 	 * Enter a parse tree produced by {@link SqlcommandParser#selector}.
 	 * @param ctx the parse tree
 	 */

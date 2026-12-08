@@ -70,6 +70,19 @@ class SqlCommandParserTest {
     }
 
     @Test
+    void givenValidInsertStmtToKeyValueTable_whenParse_thenCorrect() {
+        String validSqlInsertStmt = "INSERT INTO table (_ID, _VALUE) VALUES (13, lucky)";
+        SqlCommandParser parser = new SqlCommandParser();
+        SqlCommand outcome = parser.parseSqlCommand(validSqlInsertStmt);
+
+        assertEquals(SqlCommand.CommandType.INSERT_INTO, outcome.getCommandType());
+        assertEquals("13", outcome.getKeyPredicates().get("_ID"));
+        assertEquals("lucky", outcome.getValuePredicates().get("_VALUE"));
+        assertEquals("table", outcome.getTableName());
+    }
+
+
+    @Test
     void givenInvalidInsertStmt_whenParse_thenThrowException() {
         String validSqlInsertStmt = "INSERT table VALUES (value)";
         SqlCommandParser parser = new SqlCommandParser();

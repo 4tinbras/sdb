@@ -1,6 +1,5 @@
 package org.example.model;
 
-import java.time.Instant;
 import java.util.Random;
 
 //based on: https://www.baeldung.com/java-skiplist
@@ -25,11 +24,14 @@ public class SkipList<K extends Comparable<? super K>, V> {
     //TODO: add convenience fields/methods like length
 
     public void insert(K key, V value) {
+        insert(key, value, System.currentTimeMillis());
+    }
 
+    public void insert(K key, V value, long epochTimestamp) {
 
         //if smaller than head - insert in front of it
         if (key.compareTo(head.key) <= 0) {
-            SkipListNode<K, V> newNode = new SkipListNode<K, V>(key, value, maxLevel, Instant.now().toEpochMilli());
+            SkipListNode<K, V> newNode = new SkipListNode<K, V>(key, value, maxLevel, epochTimestamp);
             for (int i = maxLevel; i >= 0; i--) {
                 newNode.forward[i] = head;
             }
@@ -42,7 +44,7 @@ public class SkipList<K extends Comparable<? super K>, V> {
 
         //if there is only one element - auto add current element to the back and skip rest of the logic
         if (head.forward[0] == null) {
-            SkipListNode<K, V> newTerminalNode = new SkipListNode<K, V>(key, value, maxLevel, Instant.now().toEpochMilli());
+            SkipListNode<K, V> newTerminalNode = new SkipListNode<K, V>(key, value, maxLevel, epochTimestamp);
             for (int i = maxLevel; i >= 0; i--) {
                 head.forward[i] = newTerminalNode;
             }
@@ -64,7 +66,7 @@ public class SkipList<K extends Comparable<? super K>, V> {
             final int lvl = getRandomLevel();
 
             //to each of closest smaller items on each level replace next node link
-            SkipListNode<K, V> newNode = new SkipListNode<K, V>(key, value, lvl, Instant.now().toEpochMilli());
+            SkipListNode<K, V> newNode = new SkipListNode<K, V>(key, value, lvl, epochTimestamp);
             for (int i = 0; i <= lvl; i++) {
                 newNode.forward[i] = update[i].forward[i];
                 update[i].forward[i] = newNode;

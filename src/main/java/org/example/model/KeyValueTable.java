@@ -16,7 +16,7 @@ public class KeyValueTable<K extends Comparable<? super K>, V> {
     private Path mainFilePath;
     private AppendOnlyLog<K, V> appendOnlyLog;
 
-    public DataRecord getRecord(K comparisonKey) throws IOException {
+    public DataRecord getRecord(final K comparisonKey) throws IOException {
         SkipListNode<K, V> value = cacheTable.search(comparisonKey);
         if (value != null) {
             return new DataRecord(value.key, value.value, value.insertionTimestamp);
@@ -30,6 +30,16 @@ public class KeyValueTable<K extends Comparable<? super K>, V> {
         }
 
         return null;
+    }
+
+    public DataRecord saveRecord(final K key, final V value) throws IOException {
+        final long epochTimestamp = System.currentTimeMillis();
+
+        cacheTable.insert(key, value, epochTimestamp);
+
+        appendOnlyLog.writeToBuffer(new LogEntry<>(key, value));
+
+        return new DataRecord(key, value, epochTimestamp);
     }
 
 

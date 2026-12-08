@@ -53,4 +53,16 @@ class KeyValueTableTest {
         assertEquals(null, subject.getRecord(11));
     }
 
+    @Test
+    void givenRecordSaved_whenSaveRecord_thenSavedAndReturnRecord() throws IOException {
+        SkipList<Integer, String> skipList = Mockito.mock(SkipList.class);
+
+        AppendOnlyLog wal = Mockito.mock(AppendOnlyLog.class);
+
+        KeyValueTable<Integer, String> subject = new KeyValueTable(skipList, null, wal);
+        KeyValueTable.DataRecord result = subject.saveRecord(11, "value");
+        assertEquals(11, result.getKey());
+        assertEquals("value", result.getValue());
+    }
+
 }

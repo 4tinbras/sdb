@@ -30,27 +30,34 @@ public class SqlCommandParser extends SqlcommandBaseListener {
                 throw new RuntimeException("Invalid sql command string.");
             }
 
-            if (sqlstmtContext.children.getFirst() instanceof SqlcommandParser.SelectstmtContext) {
-                SqlcommandParser.SelectstmtContext selectstmtCtx =
-                        (SqlcommandParser.SelectstmtContext) sqlstmtContext.children.getFirst();
+            return switch (sqlstmtContext.children.getFirst()) {
+                case SqlcommandParser.InsertkeyvaluestmtContext insertkeyvaluestmtContext -> {
 
-                if (selectstmtCtx.children.stream().anyMatch(child -> child instanceof ErrorNodeImpl)) {
-                    throw new RuntimeException("Invalid sql command string.");
+                    if (insertkeyvaluestmtContext.children.stream().anyMatch(child -> child instanceof ErrorNodeImpl)) {
+                        throw new RuntimeException("Invalid sql command string.");
+                    }
+
+                    yield parseInsertKeyValueStatement(insertkeyvaluestmtContext);
                 }
+                case SqlcommandParser.SelectstmtContext selectstmtCtx -> {
 
-                return parseSelectStatement(selectstmtCtx);
-            } else if (sqlstmtContext.children.getFirst() instanceof SqlcommandParser.InsertstmtContext) {
-                SqlcommandParser.InsertstmtContext insertstmtCtx =
-                        (SqlcommandParser.InsertstmtContext) sqlstmtContext.children.getFirst();
+                    if (selectstmtCtx.children.stream().anyMatch(child -> child instanceof ErrorNodeImpl)) {
+                        throw new RuntimeException("Invalid sql command string.");
+                    }
 
-                if (insertstmtCtx.children.stream().anyMatch(child -> child instanceof ErrorNodeImpl)) {
-                    throw new RuntimeException("Invalid sql command string.");
+                    yield parseSelectStatement(selectstmtCtx);
                 }
+                case SqlcommandParser.InsertstmtContext insertstmtCtx -> {
 
-                return parseInsertStatement(insertstmtCtx);
-            }
+                    if (insertstmtCtx.children.stream().anyMatch(child -> child instanceof ErrorNodeImpl)) {
+                        throw new RuntimeException("Invalid sql command string.");
+                    }
 
-            throw new RuntimeException("Invalid sql command string.");
+                    yield parseInsertStatement(insertstmtCtx);
+                }
+                default -> throw new RuntimeException("Invalid sql command string.");
+            };
+
         } catch (Exception ex) {
             throw new RuntimeException("Error parsing SQL command", ex);
         }
@@ -96,6 +103,22 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         SqlCommand<Integer, String> newCommand = new SqlCommand(
                 SqlCommand.CommandType.INSERT_INTO, ctx.getChild(2).getText(),
                 columns, values, null, null);
+
+        return newCommand;
+    }
+
+    private SqlCommand parseInsertKeyValueStatement(SqlcommandParser.InsertkeyvaluestmtContext ctx) {
+        List<String> columnSelectors = ctx.children.stream()
+                .filter(item -> !item.getText().equals("(") && !item.getText().equals(")") && !item.getText().equals(","))
+                .map(ParseTree::getText)
+                .toList();
+
+        List<String> columns = columnSelectors.subList(3, columnSelectors.indexOf("VALUES"));
+        List<String> values = columnSelectors.subList(columnSelectors.indexOf("VALUES") + 1, columnSelectors.size());
+
+        SqlCommand<Integer, String> newCommand = new SqlCommand(
+                SqlCommand.CommandType.INSERT_INTO, ctx.getChild(2).getText(),
+                columns, values, Map.of(columns.getFirst(), values.getFirst()), Map.of(columns.getLast(), values.getLast()));
 
         return newCommand;
     }
