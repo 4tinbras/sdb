@@ -119,7 +119,9 @@ public class SqlCommandParser extends SqlcommandBaseListener {
 
         SqlCommand<Integer, String> newCommand = new SqlCommand<>(
                 SqlCommand.CommandType.INSERT_INTO, ctx.getChild(2).getText(),
-                columns, values, Map.of(columns.getFirst(), Integer.parseInt(values.getFirst())), Map.of(columns.getLast(), values.getLast()));
+                columns, values,
+                Map.of(columns.getFirst(), Integer.parseInt(values.getFirst())),
+                Map.of(columns.getLast(), values.getLast().replaceAll("'", "")));
 
         return newCommand;
     }

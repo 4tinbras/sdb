@@ -15,11 +15,11 @@ selectstmt
     ;
 
 insertstmt
-    : INSERT INTO WORD ('(' alphanumeric (LIST_SEP alphanumeric)* ')')? VALUES '(' alphanumeric (LIST_SEP alphanumeric)* ')'
+    : INSERT INTO WORD ('(' alphanumeric (LIST_SEP alphanumeric)* ')')? VALUES '(' value (LIST_SEP value)* ')'
     ;
 
 insertkeyvaluestmt
-    : INSERT INTO WORD ('(' KEY_ID LIST_SEP VALUE_ID ')')? VALUES '(' alphanumeric (LIST_SEP alphanumeric)* ')'
+    : INSERT INTO WORD ('(' KEY_ID LIST_SEP VALUE_ID ')')? VALUES '(' value LIST_SEP value ')'
     ;
 
 selector
@@ -35,10 +35,21 @@ where_id_clause
     : KEY_ID EQUALS_SIGN SINGLE_QUOTE? alphanumeric SINGLE_QUOTE?
     ;
 
+value
+    : NUMBER
+    | stringliteral
+    ;
+
+stringliteral
+    : SINGLE_QUOTE alphanumeric SINGLE_QUOTE
+    ;
+
 alphanumeric
     : 
     (WORD|NUMBER)+
     ;
+
+
 
 LIST_SEP: [,];
 SELECT_ALL: [*];

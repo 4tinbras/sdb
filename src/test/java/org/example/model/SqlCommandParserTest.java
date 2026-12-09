@@ -71,7 +71,7 @@ class SqlCommandParserTest {
 
     @Test
     void givenValidInsertStmtToKeyValueTable_whenParse_thenCorrect() {
-        String validSqlInsertStmt = "INSERT INTO table (_ID, _VALUE) VALUES (13, lucky)";
+        String validSqlInsertStmt = "INSERT INTO table (_ID, _VALUE) VALUES (13, 'lucky')";
         SqlCommandParser parser = new SqlCommandParser();
         SqlCommand outcome = parser.parseSqlCommand(validSqlInsertStmt);
 
