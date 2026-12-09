@@ -32,7 +32,6 @@ class AppendOnlyLogTest {
         }
     }
 
-    //TODO: needs to grow beyond the buffer so that it was auto-flushed
     @Test
     void givenFileSizeOverflowing_whenWriteToFile_thenArchiveOldFileAndWriteToNewFile() throws Exception {
         Clock clock = Clock.fixed(Instant.ofEpochMilli(110L), ZoneId.systemDefault());
