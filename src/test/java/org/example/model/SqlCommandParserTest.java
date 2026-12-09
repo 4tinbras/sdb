@@ -76,7 +76,7 @@ class SqlCommandParserTest {
         SqlCommand outcome = parser.parseSqlCommand(validSqlInsertStmt);
 
         assertEquals(SqlCommand.CommandType.INSERT_INTO, outcome.getCommandType());
-        assertEquals("13", outcome.getKeyPredicates().get("_ID"));
+        assertEquals(13, outcome.getKeyPredicates().get("_ID"));
         assertEquals("lucky", outcome.getValuePredicates().get("_VALUE"));
         assertEquals("table", outcome.getTableName());
     }

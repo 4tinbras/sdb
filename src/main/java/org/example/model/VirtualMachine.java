@@ -1,20 +1,20 @@
 package org.example.model;
 
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.util.HashMap;
 
 @RequiredArgsConstructor
-@AllArgsConstructor
-public class VirtualMachine {
+public class VirtualMachine<K extends Comparable<? super K>, V> {
 
-    private HashMap<String, KeyValueTable<Integer, String>> tables;
+    private final HashMap<String, KeyValueTable<K, V>> tables;
+    private final ObjectMapper mapper;
 
-    public KeyValueTable<Integer, String>.DataRecord execute(SqlCommand command) throws IOException {
+    public KeyValueTable<K, V>.DataRecord execute(final SqlCommand<K, V> command) throws IOException {
 
-        KeyValueTable<Integer, String> table = tables.get(command.getTableName());
+        KeyValueTable<K, V> table = tables.get(command.getTableName());
 
         if (table == null) {
             throw new RuntimeException("Table " + command.getTableName() + " not found");
@@ -22,13 +22,13 @@ public class VirtualMachine {
 
         switch (command.getCommandType()) {
             case SELECT -> {
-                return table.getRecord((Integer) command.getKeyPredicates().get("_ID"));
+                return table.getRecord((K) command.getKeyPredicates().get("_ID"));
             }
 
             case INSERT_INTO -> {
-                Integer key = Integer.parseInt(command.getKeyPredicates().get("_ID").toString());
+                K key = (K) command.getKeyPredicates().get("_ID");
 
-                return table.saveRecord(key, (String) command.getValuePredicates().get("_VALUE"));
+                return table.saveRecord(key, (V) command.getValuePredicates().get("_VALUE"));
             }
 
             default -> {

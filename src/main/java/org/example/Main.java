@@ -28,7 +28,7 @@ public class Main {
         HashMap<String, KeyValueTable<Integer, String>> knownTables = new HashMap<>();
         knownTables.put("users", table);
 
-        VirtualMachine vm = new VirtualMachine(knownTables);
+        VirtualMachine<Integer, String> vm = new VirtualMachine<Integer, String>(knownTables, new ObjectMapper());
 
         while (true) {
             IO.println(String.format("Please insert your command or use ctrl+d to terminate."));

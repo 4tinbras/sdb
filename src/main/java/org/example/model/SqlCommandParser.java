@@ -63,7 +63,7 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         }
     }
 
-    private SqlCommand parseSelectStatement(SqlcommandParser.SelectstmtContext ctx) {
+    private SqlCommand<Integer, String> parseSelectStatement(SqlcommandParser.SelectstmtContext ctx) {
         List<String> columnSelectors = ctx.selector().children.stream()
                 .filter(item -> !item.getText().equals(","))
                 .map(ParseTree::getText)
@@ -91,7 +91,7 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         return newCommand;
     }
 
-    private SqlCommand parseInsertStatement(SqlcommandParser.InsertstmtContext ctx) {
+    private SqlCommand<Integer, String> parseInsertStatement(SqlcommandParser.InsertstmtContext ctx) {
         List<String> columnSelectors = ctx.children.stream()
                 .filter(item -> !item.getText().equals("(") && !item.getText().equals(")"))
                 .map(ParseTree::getText)
@@ -100,14 +100,14 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         List<String> columns = columnSelectors.subList(3, columnSelectors.indexOf("VALUES"));
         List<String> values = columnSelectors.subList(columnSelectors.indexOf("VALUES") + 1, columnSelectors.size());
 
-        SqlCommand<Integer, String> newCommand = new SqlCommand(
+        SqlCommand<Integer, String> newCommand = new SqlCommand<>(
                 SqlCommand.CommandType.INSERT_INTO, ctx.getChild(2).getText(),
                 columns, values, null, null);
 
         return newCommand;
     }
 
-    private SqlCommand parseInsertKeyValueStatement(SqlcommandParser.InsertkeyvaluestmtContext ctx) {
+    private SqlCommand<Integer, String> parseInsertKeyValueStatement(SqlcommandParser.InsertkeyvaluestmtContext ctx) {
         List<String> columnSelectors = ctx.children.stream()
                 .filter(item -> !item.getText().equals("(") && !item.getText().equals(")") && !item.getText().equals(","))
                 .map(ParseTree::getText)
@@ -116,9 +116,9 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         List<String> columns = columnSelectors.subList(3, columnSelectors.indexOf("VALUES"));
         List<String> values = columnSelectors.subList(columnSelectors.indexOf("VALUES") + 1, columnSelectors.size());
 
-        SqlCommand<Integer, String> newCommand = new SqlCommand(
+        SqlCommand<Integer, String> newCommand = new SqlCommand<>(
                 SqlCommand.CommandType.INSERT_INTO, ctx.getChild(2).getText(),
-                columns, values, Map.of(columns.getFirst(), values.getFirst()), Map.of(columns.getLast(), values.getLast()));
+                columns, values, Map.of(columns.getFirst(), Integer.parseInt(values.getFirst())), Map.of(columns.getLast(), values.getLast()));
 
         return newCommand;
     }

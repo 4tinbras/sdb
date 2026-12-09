@@ -10,7 +10,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Getter
 @EqualsAndHashCode
-public class SqlCommand <K, V> {
+public class SqlCommand <K extends Comparable<? super K>, V> {
     private CommandType commandType;
     private String tableName;
     private List<String> commandTargetOperands;

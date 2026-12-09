@@ -2,6 +2,7 @@ package org.example.model;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -22,7 +23,7 @@ class VirtualMachineTest {
         map.put("table", table);
 
         SqlCommand<Integer, String> command = new SqlCommand<>(SqlCommand.CommandType.SELECT, "table", null, null, Map.of("_ID", 11), null);
-        VirtualMachine virtualMachine = new VirtualMachine(map);
+        VirtualMachine<Integer, String> virtualMachine = new VirtualMachine<Integer, String>(map, new ObjectMapper());
         assertEquals(dataRecord, virtualMachine.execute(command));
     }
 
@@ -35,7 +36,7 @@ class VirtualMachineTest {
         map.put("table", table);
 
         SqlCommand<Integer, String> command = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table", null, null, Map.of("_ID", 11), Map.of("_VALUE", "value"));
-        VirtualMachine virtualMachine = new VirtualMachine(map);
+        VirtualMachine<Integer, String> virtualMachine = new VirtualMachine<Integer, String>(map, new ObjectMapper());
         assertEquals(dataRecord, virtualMachine.execute(command));
     }
 
@@ -46,7 +47,7 @@ class VirtualMachineTest {
         map.put("table", table);
 
         SqlCommand<Integer, String> command = new SqlCommand<>(SqlCommand.CommandType.UPDATE, "unknown", null, null, null, null);
-        VirtualMachine virtualMachine = new VirtualMachine(map);
+        VirtualMachine<Integer, String> virtualMachine = new VirtualMachine<Integer, String>(map, new ObjectMapper());
         assertThrows(RuntimeException.class, () -> virtualMachine.execute(command));
 
     }
@@ -58,7 +59,7 @@ class VirtualMachineTest {
         map.put("table", table);
 
         SqlCommand<Integer, String> command = new SqlCommand<>(SqlCommand.CommandType.SELECT, "unknown", null, null, null, null);
-        VirtualMachine virtualMachine = new VirtualMachine(map);
+        VirtualMachine<Integer, String> virtualMachine = new VirtualMachine<Integer, String>(map, new ObjectMapper());
         assertThrows(RuntimeException.class, () -> virtualMachine.execute(command));
     }
 }
