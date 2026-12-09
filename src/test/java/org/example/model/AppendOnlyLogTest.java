@@ -59,7 +59,7 @@ class AppendOnlyLogTest {
 
     @Test
     void givenFilePresent_whenReadAll_thenReadFromFile() throws Exception {
-        final Path pathWal = Paths.get("src/main/resources/");
+        final Path pathWal = Paths.get("src/test/resources/");
 
         try (AppendOnlyLog<Integer, String> subject = new AppendOnlyLog<>(pathWal, new ObjectMapper(), 8192);) {
             List<LogEntry<Integer, String>> result = subject.readAllEntries();
