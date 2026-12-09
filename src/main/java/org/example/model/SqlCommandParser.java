@@ -70,22 +70,23 @@ public class SqlCommandParser extends SqlcommandBaseListener {
                 .toList();
 
         Optional<ParseTree> indexOfFrom = ctx.children.stream().filter(item -> item.getText().equals("FROM")).findFirst();
-
         Optional<ParseTree> indexOfWhere = ctx.children.stream().filter(item -> item.getText().equals("WHERE")).findFirst();
+
+        String tableName = ctx.children.get(ctx.children.indexOf(indexOfFrom.get()) + 1).getText();
 
         if (indexOfWhere.isPresent()) {
             //if table is key-value - take specialized where first
             String objectId = ctx.where_id_clause().getChild(2).getText();
 
             SqlCommand<Integer, String> newCommand = new SqlCommand<>(
-                    SqlCommand.CommandType.SELECT, ctx.children.get(ctx.children.indexOf(indexOfFrom.get()) + 1).getText(),
+                    SqlCommand.CommandType.SELECT, tableName,
                     columnSelectors, null, Map.of("_ID", Integer.parseInt(objectId)), null);
 
             return newCommand;
         }
 
         SqlCommand<Integer, String> newCommand = new SqlCommand<>(
-                SqlCommand.CommandType.SELECT, ctx.children.get(ctx.children.indexOf(indexOfFrom.get()) + 1).getText(),
+                SqlCommand.CommandType.SELECT, tableName,
                 columnSelectors, null, null, null);
 
         return newCommand;

@@ -2,21 +2,19 @@ package org.example.model;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
 
-@RequiredArgsConstructor
 @Getter
 @EqualsAndHashCode
 public class SqlCommand <K extends Comparable<? super K>, V> {
-    private CommandType commandType;
-    private String tableName;
-    private List<String> commandTargetOperands;
-    private List<String> commandValueOperands;
-    private Map<String, K> keyPredicates;
-    private Map<String, V> valuePredicates;
+    private final CommandType commandType;
+    private final String tableName;
+    private final List<String> commandTargetOperands;
+    private final List<String> commandValueOperands;
+    private final Map<String, K> keyPredicates;
+    private final Map<String, V> valuePredicates;
 
     public SqlCommand(CommandType commandType, String tableName,
                       List<String> commandTargetOperands, List<String> commandValueOperands,

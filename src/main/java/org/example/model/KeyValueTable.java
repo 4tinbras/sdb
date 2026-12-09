@@ -46,8 +46,8 @@ public class KeyValueTable<K extends Comparable<? super K>, V> {
     @Getter
     @AllArgsConstructor
     public class DataRecord {
-        K key;
-        V value;
-        long timestamp;
+        private K key;
+        private V value;
+        private long timestamp;
     }
 }

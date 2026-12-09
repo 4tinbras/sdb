@@ -22,13 +22,13 @@ public class VirtualMachine<K extends Comparable<? super K>, V> {
 
         switch (command.getCommandType()) {
             case SELECT -> {
-                return table.getRecord((K) command.getKeyPredicates().get("_ID"));
+                return table.getRecord(command.getKeyPredicates().get("_ID"));
             }
 
             case INSERT_INTO -> {
-                K key = (K) command.getKeyPredicates().get("_ID");
 
-                return table.saveRecord(key, (V) command.getValuePredicates().get("_VALUE"));
+
+                return table.saveRecord(command.getKeyPredicates().get("_ID"), command.getValuePredicates().get("_VALUE"));
             }
 
             default -> {
