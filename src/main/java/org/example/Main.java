@@ -26,7 +26,7 @@ public class Main {
         AppendOnlyLog<Integer, String> wal = new AppendOnlyLog<>(pathWal, new ObjectMapper(), 8192);
 
         SkipList<Integer, String> skipList = new SkipList<>(new SkipListNode<>(11, "11", 4, Instant.now().toEpochMilli()), 4);
-        KeyValueTable<Integer, String> table = new KeyValueTable<>(skipList, pathWal, wal);
+        KeyValueTable<Integer, String> table = new KeyValueTable<>(skipList, pathWal, wal, Integer.class, String.class);
         HashMap<String, KeyValueTable<Integer, String>> knownTables = new HashMap<>();
         knownTables.put("users", table);
 
@@ -36,9 +36,12 @@ public class Main {
             IO.println(String.format("Please insert your command or use ctrl+d to terminate."));
             String userResponse = scanner.next();
 
-            SqlCommand command = parser.parseSqlCommand(userResponse);
+            SqlCommand<String, String> command = parser.parseSqlCommand(userResponse);
 
-            KeyValueTable<Integer, String>.DataRecord outcome = vm.execute(command);
+            // table types should be propagated via VM
+            SqlCommand<Integer, String> fullyParsed = parser.parseArguments(command, table.getKeyClass(), table.getValueClass());
+
+            KeyValueTable<Integer, String>.DataRecord outcome = vm.execute(fullyParsed);
 
             if (outcome != null) {
                 IO.println(outcome.getKey());

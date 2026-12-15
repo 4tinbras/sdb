@@ -7,6 +7,8 @@ import org.antlr.v4.runtime.tree.ParseTree;
 import org.example.antlr.SqlcommandBaseListener;
 import org.example.antlr.SqlcommandLexer;
 import org.example.antlr.SqlcommandParser;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.Map;
@@ -17,7 +19,7 @@ public class SqlCommandParser extends SqlcommandBaseListener {
     public SqlCommandParser() {
     }
 
-    public SqlCommand parseSqlCommand(String input) throws RuntimeException {
+    public SqlCommand<String, String> parseSqlCommand(String input) throws RuntimeException {
         try {
             //TODO: sanitize values
             IO.println("SqlCommandParser: Parsing the sql command string.");
@@ -63,7 +65,32 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         }
     }
 
-    private SqlCommand<Integer, String> parseSelectStatement(SqlcommandParser.SelectstmtContext ctx) {
+    public <K extends Comparable<? super K>, V> SqlCommand<K,V> parseArguments (SqlCommand<String, String> commandToParse, Class<K> keyType, Class<V> valueType) {
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        JavaType keyJavaType = objectMapper.getTypeFactory().constructType(keyType);
+        JavaType valueJavaType = objectMapper.getTypeFactory().constructType(valueType);
+
+        K key = keyType.equals(String.class) ? (K) commandToParse.getKeyPredicates().get("_ID") : objectMapper.readValue(commandToParse.getKeyPredicates().get("_ID"), keyJavaType);
+
+        if (SqlCommand.CommandType.INSERT_INTO.equals(commandToParse.getCommandType())) {
+            // object mapper works out of the box for numeric strings as well as complex types;
+            // there probably are edge cases around precision etc. but are knowingly ignored
+
+            V value = valueType.equals(String.class) ? (V) commandToParse.getValuePredicates().get("_VALUE") : objectMapper.readValue(commandToParse.getValuePredicates().get("_VALUE"), valueJavaType);
+
+            return new SqlCommand<K, V>(commandToParse.getCommandType(), commandToParse.getTableName(),
+                    commandToParse.getCommandTargetOperands(), commandToParse.getCommandValueOperands(),
+                    Map.of("_ID", key), Map.of("_VALUE", value));
+        } else {
+
+            return new SqlCommand<K, V>(commandToParse.getCommandType(), commandToParse.getTableName(),
+                    commandToParse.getCommandTargetOperands(), commandToParse.getCommandValueOperands(),
+                    Map.of("_ID", key), null);
+        }
+    }
+
+    private SqlCommand<String, String> parseSelectStatement(SqlcommandParser.SelectstmtContext ctx) {
         List<String> columnSelectors = ctx.selector().children.stream()
                 .filter(item -> !item.getText().equals(","))
                 .map(ParseTree::getText)
@@ -78,21 +105,21 @@ public class SqlCommandParser extends SqlcommandBaseListener {
             //if table is key-value - take specialized where first
             String objectId = ctx.where_id_clause().getChild(2).getText();
 
-            SqlCommand<Integer, String> newCommand = new SqlCommand<>(
+            SqlCommand<String, String> newCommand = new SqlCommand<>(
                     SqlCommand.CommandType.SELECT, tableName,
-                    columnSelectors, null, Map.of("_ID", Integer.parseInt(objectId)), null);
+                    columnSelectors, null, Map.of("_ID", objectId), null);
 
             return newCommand;
         }
 
-        SqlCommand<Integer, String> newCommand = new SqlCommand<>(
+        SqlCommand<String, String> newCommand = new SqlCommand<>(
                 SqlCommand.CommandType.SELECT, tableName,
                 columnSelectors, null, null, null);
 
         return newCommand;
     }
 
-    private SqlCommand<Integer, String> parseInsertStatement(SqlcommandParser.InsertstmtContext ctx) {
+    private SqlCommand<String, String> parseInsertStatement(SqlcommandParser.InsertstmtContext ctx) {
         List<String> columnSelectors = ctx.children.stream()
                 .filter(item -> !item.getText().equals("(") && !item.getText().equals(")"))
                 .map(ParseTree::getText)
@@ -101,14 +128,14 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         List<String> columns = columnSelectors.subList(3, columnSelectors.indexOf("VALUES"));
         List<String> values = columnSelectors.subList(columnSelectors.indexOf("VALUES") + 1, columnSelectors.size());
 
-        SqlCommand<Integer, String> newCommand = new SqlCommand<>(
+        SqlCommand<String, String> newCommand = new SqlCommand<>(
                 SqlCommand.CommandType.INSERT_INTO, ctx.getChild(2).getText(),
                 columns, values, null, null);
 
         return newCommand;
     }
 
-    private SqlCommand<Integer, String> parseInsertKeyValueStatement(SqlcommandParser.InsertkeyvaluestmtContext ctx) {
+    private SqlCommand<String, String> parseInsertKeyValueStatement(SqlcommandParser.InsertkeyvaluestmtContext ctx) {
         List<String> columnSelectors = ctx.children.stream()
                 .filter(item -> !item.getText().equals("(") && !item.getText().equals(")") && !item.getText().equals(","))
                 .map(ParseTree::getText)
@@ -117,10 +144,10 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         List<String> columns = columnSelectors.subList(3, columnSelectors.indexOf("VALUES"));
         List<String> values = columnSelectors.subList(columnSelectors.indexOf("VALUES") + 1, columnSelectors.size());
 
-        SqlCommand<Integer, String> newCommand = new SqlCommand<>(
+        SqlCommand<String, String> newCommand = new SqlCommand<>(
                 SqlCommand.CommandType.INSERT_INTO, ctx.getChild(2).getText(),
                 columns, values,
-                Map.of(columns.getFirst(), Integer.parseInt(values.getFirst())),
+                Map.of(columns.getFirst(), values.getFirst()),
                 Map.of(columns.getLast(), values.getLast().replaceAll("'", "")));
 
         return newCommand;

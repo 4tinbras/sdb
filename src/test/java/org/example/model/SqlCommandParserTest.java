@@ -1,6 +1,10 @@
 package org.example.model;
 
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+
+import java.time.ZonedDateTime;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,14 +27,14 @@ class SqlCommandParserTest {
     void givenValidSelectStmtWIthKeyClause_whenParse_thenCorrect() {
         String validSqlSelectStmt = "SELECT id FROM user WHERE _ID = 11";
         SqlCommandParser parser = new SqlCommandParser();
-        SqlCommand<Integer, String> outcome = parser.parseSqlCommand(validSqlSelectStmt);
+        SqlCommand<String, String> outcome = parser.parseSqlCommand(validSqlSelectStmt);
 
         assertEquals(SqlCommand.CommandType.SELECT, outcome.getCommandType());
         assertEquals("id", outcome.getCommandTargetOperands().getFirst());
         assertEquals("user", outcome.getTableName());
 
-        Integer outcomeId = outcome.getKeyPredicates().get("_ID");
-        assertEquals(11, outcomeId);
+        String outcomeId = outcome.getKeyPredicates().get("_ID");
+        assertEquals("11", outcomeId);
     }
 
     @Test
@@ -76,11 +80,36 @@ class SqlCommandParserTest {
         SqlCommand outcome = parser.parseSqlCommand(validSqlInsertStmt);
 
         assertEquals(SqlCommand.CommandType.INSERT_INTO, outcome.getCommandType());
-        assertEquals(13, outcome.getKeyPredicates().get("_ID"));
+        assertEquals("13", outcome.getKeyPredicates().get("_ID"));
         assertEquals("lucky", outcome.getValuePredicates().get("_VALUE"));
         assertEquals("table", outcome.getTableName());
     }
 
+    //failed datetime as it has hyphens; failed instant as it format as previous; failed long as it cannot be cast to String
+    @Test
+    void givenCommand_whenParseValues_thenValuesMappedToCorrectTypes() {
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        SqlCommand<String, String> initialCommand = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
+                null, null,
+                Map.of("_ID", "34"), Map.of("_VALUE", "lucky"));
+//
+//        SqlCommand initialCommand2 = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
+//                null, null,
+//                Map.of("_ID", Long.toString(Instant.now().toEpochMilli())), Map.of("_VALUE", "lucky"));
+
+        SqlCommand<String, String> initialCommand2 = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
+                null, null,
+                Map.of("_ID", objectMapper.writeValueAsString(ZonedDateTime.now())), Map.of("_VALUE", "lucky"));
+
+//        SqlCommand initialCommand2 = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
+//                null, null,
+//                Map.of("_ID", "12.0268904"), Map.of("_VALUE", "lucky"));
+
+        SqlCommandParser parser = new SqlCommandParser();
+        SqlCommand<Integer, String> outcome = parser.parseArguments(initialCommand, Integer.class, String.class);
+        SqlCommand<ZonedDateTime, String> outcome2 = parser.parseArguments(initialCommand2, ZonedDateTime.class, String.class);
+    }
 
     @Test
     void givenInvalidInsertStmt_whenParse_thenThrowException() {

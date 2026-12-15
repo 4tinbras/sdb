@@ -27,8 +27,9 @@ public class VirtualMachine<K extends Comparable<? super K>, V> {
 
             case INSERT_INTO -> {
 
+                var key = command.getKeyPredicates().get("_ID");
 
-                return table.saveRecord(command.getKeyPredicates().get("_ID"), command.getValuePredicates().get("_VALUE"));
+                return table.saveRecord(key, command.getValuePredicates().get("_VALUE"));
             }
 
             default -> {

@@ -15,6 +15,8 @@ public class KeyValueTable<K extends Comparable<? super K>, V> {
     private SkipList<K, V> cacheTable;
     private Path mainFilePath;
     private AppendOnlyLog<K, V> appendOnlyLog;
+    private Class<K> keyClass;
+    private Class<V> valueClass;
 
     public DataRecord getRecord(final K comparisonKey) throws IOException {
         SkipListNode<K, V> value = cacheTable.search(comparisonKey);

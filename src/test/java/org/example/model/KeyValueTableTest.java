@@ -18,7 +18,7 @@ class KeyValueTableTest {
         SkipListNode<Integer, String> result = new SkipListNode<>(11, "bananas", 0, 10101L);
         Mockito.when(skipList.search(eq(11))).thenReturn(result);
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable<>(skipList, null, null);
+        KeyValueTable<Integer, String> subject = new KeyValueTable<>(skipList, null, null, Integer.class, String.class);
 
         assertEquals(result.key, subject.getRecord(11).getKey());
         assertEquals(result.value, subject.getRecord(11).getValue());
@@ -34,7 +34,7 @@ class KeyValueTableTest {
         AppendOnlyLog<Integer, String> wal = Mockito.mock(AppendOnlyLog.class);
         Mockito.when(wal.readAllEntries()).thenReturn(List.of(result));
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable<>(skipList, null, wal);
+        KeyValueTable<Integer, String> subject = new KeyValueTable<>(skipList, null, wal, Integer.class, String.class);
 
         assertEquals(result.getKey(), subject.getRecord(11).getKey());
         assertEquals(result.getValue(), subject.getRecord(11).getValue());
@@ -48,7 +48,7 @@ class KeyValueTableTest {
         AppendOnlyLog<Integer, String> wal = Mockito.mock(AppendOnlyLog.class);
         Mockito.when(wal.readAllEntries()).thenReturn(List.of());
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable<Integer, String>(skipList, null, wal);
+        KeyValueTable<Integer, String> subject = new KeyValueTable<Integer, String>(skipList, null, wal, Integer.class, String.class);
 
         assertEquals(null, subject.getRecord(11));
     }
@@ -59,7 +59,7 @@ class KeyValueTableTest {
 
         AppendOnlyLog<Integer, String> wal = Mockito.mock(AppendOnlyLog.class);
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable<Integer, String>(skipList, null, wal);
+        KeyValueTable<Integer, String> subject = new KeyValueTable<Integer, String>(skipList, null, wal, Integer.class, String.class);
         KeyValueTable.DataRecord result = subject.saveRecord(11, "value");
         assertEquals(11, result.getKey());
         assertEquals("value", result.getValue());
