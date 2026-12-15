@@ -1,11 +1,14 @@
-package org.example.model;
+package org.example.structures;
 
 
+import lombok.Getter;
+
+@Getter
 public class SkipListNode<K extends Comparable<? super K>, V> {
-    final K key;
-    final V value;
+    private final K key;
+    private final V value;
     SkipListNode<K, V>[] forward;
-    final long insertionTimestamp;
+    private final long insertionTimestamp;
 
     public SkipListNode(K key, V value, int level, long insertionTimestamp) {
         this.key = key;

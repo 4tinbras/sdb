@@ -2,6 +2,10 @@ package org.example.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import org.example.structures.AppendOnlyLog;
+import org.example.structures.LogEntry;
+import org.example.structures.SkipList;
+import org.example.structures.SkipListNode;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -15,11 +19,13 @@ public class KeyValueTable<K extends Comparable<? super K>, V> {
     private SkipList<K, V> cacheTable;
     private Path mainFilePath;
     private AppendOnlyLog<K, V> appendOnlyLog;
+    private Class<K> keyClass;
+    private Class<V> valueClass;
 
     public DataRecord getRecord(final K comparisonKey) throws IOException {
         SkipListNode<K, V> value = cacheTable.search(comparisonKey);
         if (value != null) {
-            return new DataRecord(value.key, value.value, value.insertionTimestamp);
+            return new DataRecord(value.getKey(), value.getValue(), value.getInsertionTimestamp());
         } else {
             List<LogEntry<K, V>> entries = appendOnlyLog.readAllEntries();
             Optional<LogEntry<K, V>> entry = entries.stream().filter(item -> item.getKey().equals(comparisonKey)).findFirst();
@@ -46,8 +52,8 @@ public class KeyValueTable<K extends Comparable<? super K>, V> {
     @Getter
     @AllArgsConstructor
     public class DataRecord {
-        K key;
-        V value;
-        long timestamp;
+        private K key;
+        private V value;
+        private long timestamp;
     }
 }

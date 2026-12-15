@@ -1,5 +1,7 @@
-package org.example.model;
+package org.example.model.structures;
 
+import org.example.structures.AppendOnlyLog;
+import org.example.structures.LogEntry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.ObjectMapper;
@@ -32,7 +34,6 @@ class AppendOnlyLogTest {
         }
     }
 
-    //TODO: needs to grow beyond the buffer so that it was auto-flushed
     @Test
     void givenFileSizeOverflowing_whenWriteToFile_thenArchiveOldFileAndWriteToNewFile() throws Exception {
         Clock clock = Clock.fixed(Instant.ofEpochMilli(110L), ZoneId.systemDefault());
@@ -59,7 +60,7 @@ class AppendOnlyLogTest {
 
     @Test
     void givenFilePresent_whenReadAll_thenReadFromFile() throws Exception {
-        final Path pathWal = Paths.get("src/main/resources/");
+        final Path pathWal = Paths.get("src/test/resources/");
 
         try (AppendOnlyLog<Integer, String> subject = new AppendOnlyLog<>(pathWal, new ObjectMapper(), 8192);) {
             List<LogEntry<Integer, String>> result = subject.readAllEntries();

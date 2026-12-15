@@ -1,5 +1,10 @@
-package org.example.model;
+package org.example.model.structures;
 
+import org.example.model.KeyValueTable;
+import org.example.structures.AppendOnlyLog;
+import org.example.structures.LogEntry;
+import org.example.structures.SkipList;
+import org.example.structures.SkipListNode;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -18,11 +23,11 @@ class KeyValueTableTest {
         SkipListNode<Integer, String> result = new SkipListNode<>(11, "bananas", 0, 10101L);
         Mockito.when(skipList.search(eq(11))).thenReturn(result);
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable(skipList, null, null);
+        KeyValueTable<Integer, String> subject = new KeyValueTable<>(skipList, null, null, Integer.class, String.class);
 
-        assertEquals(result.key, subject.getRecord(11).key);
-        assertEquals(result.value, subject.getRecord(11).value);
-        assertEquals(result.insertionTimestamp, subject.getRecord(11).timestamp);
+        assertEquals(result.getKey(), subject.getRecord(11).getKey());
+        assertEquals(result.getValue(), subject.getRecord(11).getValue());
+        assertEquals(result.getInsertionTimestamp(), subject.getRecord(11).getTimestamp());
     }
 
     @Test
@@ -30,14 +35,14 @@ class KeyValueTableTest {
         SkipList<Integer, String> skipList = Mockito.mock(SkipList.class);
         Mockito.when(skipList.search(eq(11))).thenReturn(null);
 
-        LogEntry result = new LogEntry(11, "unlucky");
-        AppendOnlyLog wal = Mockito.mock(AppendOnlyLog.class);
+        LogEntry<Integer, String> result = new LogEntry(11, "unlucky");
+        AppendOnlyLog<Integer, String> wal = Mockito.mock(AppendOnlyLog.class);
         Mockito.when(wal.readAllEntries()).thenReturn(List.of(result));
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable(skipList, null, wal);
+        KeyValueTable<Integer, String> subject = new KeyValueTable<>(skipList, null, wal, Integer.class, String.class);
 
-        assertEquals(result.getKey(), subject.getRecord(11).key);
-        assertEquals(result.getValue(), subject.getRecord(11).value);
+        assertEquals(result.getKey(), subject.getRecord(11).getKey());
+        assertEquals(result.getValue(), subject.getRecord(11).getValue());
     }
 
     @Test
@@ -45,10 +50,10 @@ class KeyValueTableTest {
         SkipList<Integer, String> skipList = Mockito.mock(SkipList.class);
         Mockito.when(skipList.search(eq(11))).thenReturn(null);
 
-        AppendOnlyLog wal = Mockito.mock(AppendOnlyLog.class);
+        AppendOnlyLog<Integer, String> wal = Mockito.mock(AppendOnlyLog.class);
         Mockito.when(wal.readAllEntries()).thenReturn(List.of());
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable(skipList, null, wal);
+        KeyValueTable<Integer, String> subject = new KeyValueTable<Integer, String>(skipList, null, wal, Integer.class, String.class);
 
         assertEquals(null, subject.getRecord(11));
     }
@@ -57,9 +62,9 @@ class KeyValueTableTest {
     void givenRecordSaved_whenSaveRecord_thenSavedAndReturnRecord() throws IOException {
         SkipList<Integer, String> skipList = Mockito.mock(SkipList.class);
 
-        AppendOnlyLog wal = Mockito.mock(AppendOnlyLog.class);
+        AppendOnlyLog<Integer, String> wal = Mockito.mock(AppendOnlyLog.class);
 
-        KeyValueTable<Integer, String> subject = new KeyValueTable(skipList, null, wal);
+        KeyValueTable<Integer, String> subject = new KeyValueTable<Integer, String>(skipList, null, wal, Integer.class, String.class);
         KeyValueTable.DataRecord result = subject.saveRecord(11, "value");
         assertEquals(11, result.getKey());
         assertEquals("value", result.getValue());

@@ -1,4 +1,4 @@
-package org.example.model;
+package org.example.structures;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

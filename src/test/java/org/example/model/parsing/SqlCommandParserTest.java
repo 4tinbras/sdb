@@ -1,6 +1,15 @@
-package org.example.model;
+package org.example.model.parsing;
 
+import org.example.model.SqlCommand;
+import org.example.parsing.SqlCommandParser;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,14 +32,14 @@ class SqlCommandParserTest {
     void givenValidSelectStmtWIthKeyClause_whenParse_thenCorrect() {
         String validSqlSelectStmt = "SELECT id FROM user WHERE _ID = 11";
         SqlCommandParser parser = new SqlCommandParser();
-        SqlCommand<Integer, String> outcome = parser.parseSqlCommand(validSqlSelectStmt);
+        SqlCommand<String, String> outcome = parser.parseSqlCommand(validSqlSelectStmt);
 
         assertEquals(SqlCommand.CommandType.SELECT, outcome.getCommandType());
         assertEquals("id", outcome.getCommandTargetOperands().getFirst());
         assertEquals("user", outcome.getTableName());
 
-        Integer outcomeId = outcome.getKeyPredicates().get("_ID");
-        assertEquals(11, outcomeId);
+        String outcomeId = outcome.getKeyPredicates().get("_ID");
+        assertEquals("11", outcomeId);
     }
 
     @Test
@@ -71,7 +80,7 @@ class SqlCommandParserTest {
 
     @Test
     void givenValidInsertStmtToKeyValueTable_whenParse_thenCorrect() {
-        String validSqlInsertStmt = "INSERT INTO table (_ID, _VALUE) VALUES (13, lucky)";
+        String validSqlInsertStmt = "INSERT INTO table (_ID, _VALUE) VALUES (13, 'lucky')";
         SqlCommandParser parser = new SqlCommandParser();
         SqlCommand outcome = parser.parseSqlCommand(validSqlInsertStmt);
 
@@ -81,6 +90,29 @@ class SqlCommandParserTest {
         assertEquals("table", outcome.getTableName());
     }
 
+    @Test
+    void givenCommand_whenParseValues_thenValuesMappedToCorrectTypes() {
+        ObjectMapper objectMapper = new ObjectMapper();
+        Clock clock = Clock.fixed(Instant.ofEpochMilli(110L), ZoneId.systemDefault());
+
+        SqlCommand<String, String> initialCommand = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
+                null, null,
+                Map.of("_ID", "34"), Map.of("_VALUE", "lucky"));
+
+        SqlCommand<String, String> initialCommand2 = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
+                null, null,
+                Map.of("_ID", objectMapper.writeValueAsString(ZonedDateTime.now(clock))), Map.of("_VALUE", "lucky"));
+
+        SqlCommandParser parser = new SqlCommandParser();
+        SqlCommand<Integer, String> outcome = parser.parseArguments(initialCommand, Integer.class, String.class);
+        SqlCommand<ZonedDateTime, String> outcome2 = parser.parseArguments(initialCommand2, ZonedDateTime.class, String.class);
+
+        assertEquals(34, outcome.getKeyPredicates().get("_ID"));
+        assertEquals("lucky", outcome.getValuePredicates().get("_VALUE"));
+
+        assertEquals(ZonedDateTime.parse("1970-01-01T00:00:00.110Z"), outcome2.getKeyPredicates().get("_ID"));
+        assertEquals("lucky", outcome2.getValuePredicates().get("_VALUE"));
+    }
 
     @Test
     void givenInvalidInsertStmt_whenParse_thenThrowException() {
