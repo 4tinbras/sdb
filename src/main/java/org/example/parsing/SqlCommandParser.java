@@ -1,4 +1,4 @@
-package org.example.model;
+package org.example.parsing;
 
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
@@ -7,6 +7,7 @@ import org.antlr.v4.runtime.tree.ParseTree;
 import org.example.antlr.SqlcommandBaseListener;
 import org.example.antlr.SqlcommandLexer;
 import org.example.antlr.SqlcommandParser;
+import org.example.model.SqlCommand;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.ObjectMapper;
 

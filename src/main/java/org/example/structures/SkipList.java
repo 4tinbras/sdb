@@ -1,8 +1,6 @@
-package org.example.model;
+package org.example.structures;
 
 import java.util.Random;
-
-//based on: https://www.baeldung.com/java-skiplist
 
 /**
  * Implementation of skip list that does not allow repetitions of keys.
@@ -30,7 +28,7 @@ public class SkipList<K extends Comparable<? super K>, V> {
     public void insert(K key, V value, long epochTimestamp) {
 
         //if smaller than head - insert in front of it
-        if (key.compareTo(head.key) <= 0) {
+        if (key.compareTo(head.getKey()) <= 0) {
             SkipListNode<K, V> newNode = new SkipListNode<K, V>(key, value, maxLevel, epochTimestamp);
             for (int i = maxLevel; i >= 0; i--) {
                 newNode.forward[i] = head;
@@ -62,7 +60,7 @@ public class SkipList<K extends Comparable<? super K>, V> {
 
         current = current.forward[0];
 
-        if (current == null || current.key != key) {
+        if (current == null || current.getKey() != key) {
             final int lvl = getRandomLevel();
 
             //to each of closest smaller items on each level replace next node link
@@ -82,11 +80,11 @@ public class SkipList<K extends Comparable<? super K>, V> {
      */
     public SkipListNode<K, V> search(K key) {
 
-        if (this.head.key.compareTo(key) > 0) {
+        if (this.head.getKey().compareTo(key) > 0) {
             return null;
         }
 
-        if (this.head.key.compareTo(key) == 0) {
+        if (this.head.getKey().compareTo(key) == 0) {
             return this.head;
         }
 
@@ -97,7 +95,7 @@ public class SkipList<K extends Comparable<? super K>, V> {
         }
         current = current.forward[0];
 
-        if (current == null || current.key != key) {
+        if (current == null || current.getKey() != key) {
             return null;
         }
 
@@ -106,11 +104,11 @@ public class SkipList<K extends Comparable<? super K>, V> {
 
     public boolean delete(K key) {
 
-        if (this.head.key.compareTo(key) > 0) {
+        if (this.head.getKey().compareTo(key) > 0) {
             return false;
         }
 
-        if (this.head.key.compareTo(key) == 0) {
+        if (this.head.getKey().compareTo(key) == 0) {
             this.head = head.forward[0];
             return true;
         }
@@ -124,7 +122,7 @@ public class SkipList<K extends Comparable<? super K>, V> {
         }
         current = current.forward[0];
 
-        if (current != null && current.key.compareTo(key) == 0) {
+        if (current != null && current.getKey().compareTo(key) == 0) {
             for (int i = 0; i <= maxLevel; i++) {
                 if (update[i].forward[i] != current) break;
                 update[i].forward[i] = current.forward[i];
@@ -135,7 +133,7 @@ public class SkipList<K extends Comparable<? super K>, V> {
     }
 
     private SkipListNode<K, V> seekAndStopBeforeTarget(SkipListNode<K, V> current, K key, int i) {
-        while (current.forward[i] != null && current.forward[i].key.compareTo(key) < 0) {
+        while (current.forward[i] != null && current.forward[i].getKey().compareTo(key) < 0) {
             current = current.forward[i];
         }
 

@@ -1,8 +1,13 @@
-package org.example.model;
+package org.example.model.parsing;
 
+import org.example.model.SqlCommand;
+import org.example.parsing.SqlCommandParser;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Map;
 
@@ -85,30 +90,28 @@ class SqlCommandParserTest {
         assertEquals("table", outcome.getTableName());
     }
 
-    //failed datetime as it has hyphens; failed instant as it format as previous; failed long as it cannot be cast to String
     @Test
     void givenCommand_whenParseValues_thenValuesMappedToCorrectTypes() {
         ObjectMapper objectMapper = new ObjectMapper();
+        Clock clock = Clock.fixed(Instant.ofEpochMilli(110L), ZoneId.systemDefault());
 
         SqlCommand<String, String> initialCommand = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
                 null, null,
                 Map.of("_ID", "34"), Map.of("_VALUE", "lucky"));
-//
-//        SqlCommand initialCommand2 = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
-//                null, null,
-//                Map.of("_ID", Long.toString(Instant.now().toEpochMilli())), Map.of("_VALUE", "lucky"));
 
         SqlCommand<String, String> initialCommand2 = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
                 null, null,
-                Map.of("_ID", objectMapper.writeValueAsString(ZonedDateTime.now())), Map.of("_VALUE", "lucky"));
-
-//        SqlCommand initialCommand2 = new SqlCommand<>(SqlCommand.CommandType.INSERT_INTO, "table",
-//                null, null,
-//                Map.of("_ID", "12.0268904"), Map.of("_VALUE", "lucky"));
+                Map.of("_ID", objectMapper.writeValueAsString(ZonedDateTime.now(clock))), Map.of("_VALUE", "lucky"));
 
         SqlCommandParser parser = new SqlCommandParser();
         SqlCommand<Integer, String> outcome = parser.parseArguments(initialCommand, Integer.class, String.class);
         SqlCommand<ZonedDateTime, String> outcome2 = parser.parseArguments(initialCommand2, ZonedDateTime.class, String.class);
+
+        assertEquals(34, outcome.getKeyPredicates().get("_ID"));
+        assertEquals("lucky", outcome.getValuePredicates().get("_VALUE"));
+
+        assertEquals(ZonedDateTime.parse("1970-01-01T00:00:00.110Z"), outcome2.getKeyPredicates().get("_ID"));
+        assertEquals("lucky", outcome2.getValuePredicates().get("_VALUE"));
     }
 
     @Test

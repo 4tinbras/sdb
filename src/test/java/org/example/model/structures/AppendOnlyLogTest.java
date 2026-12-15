@@ -1,5 +1,7 @@
-package org.example.model;
+package org.example.model.structures;
 
+import org.example.structures.AppendOnlyLog;
+import org.example.structures.LogEntry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.ObjectMapper;

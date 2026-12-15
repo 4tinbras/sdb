@@ -1,5 +1,7 @@
-package org.example.model;
+package org.example.model.structures;
 
+import org.example.structures.SkipList;
+import org.example.structures.SkipListNode;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -21,11 +23,11 @@ class SkipListTest {
         skipList.insert(7, 7);
         skipList.insert(2, 2);
 
-        assertEquals(5, skipList.search(5).value);
-        assertEquals(11, skipList.search(11).value);
-        assertEquals(7, skipList.search(7).value);
-        assertEquals(2, skipList.search(2).value);
-        assertEquals(0, skipList.search(0).value);
+        assertEquals(5, skipList.search(5).getValue());
+        assertEquals(11, skipList.search(11).getValue());
+        assertEquals(7, skipList.search(7).getValue());
+        assertEquals(2, skipList.search(2).getValue());
+        assertEquals(0, skipList.search(0).getValue());
 
         assertFalse(skipList.delete(23));
         assertTrue(skipList.delete(5));
@@ -42,9 +44,9 @@ class SkipListTest {
         skipList.insert(7, "Oranges");
         skipList.insert(5, "Apples");
 
-        assertEquals("Apples", skipList.search(5).value);
-        assertEquals("Pears", skipList.search(11).value);
-        assertEquals("Oranges", skipList.search(7).value);
+        assertEquals("Apples", skipList.search(5).getValue());
+        assertEquals("Pears", skipList.search(11).getValue());
+        assertEquals("Oranges", skipList.search(7).getValue());
 
         assertFalse(skipList.delete(23));
         assertTrue(skipList.delete(5));
@@ -62,7 +64,7 @@ class SkipListTest {
         skipList.insert(2, 2);
         skipList.insert(2, 2);
 
-        assertEquals(2, skipList.search(2).value);
+        assertEquals(2, skipList.search(2).getValue());
 
         skipList.delete(2);
         assertEquals(null, skipList.search(2));
@@ -73,7 +75,7 @@ class SkipListTest {
         SkipList<Integer, Integer> skipList = new SkipList<Integer, Integer>(new SkipListNode<Integer, Integer>(0, 0, MAX_LEVEL, Instant.now().toEpochMilli()), MAX_LEVEL);
         skipList.insert(-1, -1);
 
-        assertEquals(-1, skipList.search(-1).value);
+        assertEquals(-1, skipList.search(-1).getValue());
 
         skipList.delete(-1);
 
@@ -96,9 +98,9 @@ class SkipListTest {
         skipList.insert(afterInitialHeadZdt, afterInitialHeadZdt);
         skipList.insert(beforeInitialHeadZdt, beforeInitialHeadZdt);
 
-        assertEquals(beforeInitialHeadZdt, skipList.search(beforeInitialHeadZdt).value);
-        assertEquals(initialHeadZdt, skipList.search(initialHeadZdt).value);
-        assertEquals(afterInitialHeadZdt, skipList.search(afterInitialHeadZdt).value);
+        assertEquals(beforeInitialHeadZdt, skipList.search(beforeInitialHeadZdt).getValue());
+        assertEquals(initialHeadZdt, skipList.search(initialHeadZdt).getValue());
+        assertEquals(afterInitialHeadZdt, skipList.search(afterInitialHeadZdt).getValue());
 
         assertTrue(skipList.delete(afterInitialHeadZdt));
         assertEquals(null, skipList.search(afterInitialHeadZdt));

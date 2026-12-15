@@ -1,5 +1,10 @@
-package org.example.model;
+package org.example.model.structures;
 
+import org.example.model.KeyValueTable;
+import org.example.structures.AppendOnlyLog;
+import org.example.structures.LogEntry;
+import org.example.structures.SkipList;
+import org.example.structures.SkipListNode;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -20,9 +25,9 @@ class KeyValueTableTest {
 
         KeyValueTable<Integer, String> subject = new KeyValueTable<>(skipList, null, null, Integer.class, String.class);
 
-        assertEquals(result.key, subject.getRecord(11).getKey());
-        assertEquals(result.value, subject.getRecord(11).getValue());
-        assertEquals(result.insertionTimestamp, subject.getRecord(11).getTimestamp());
+        assertEquals(result.getKey(), subject.getRecord(11).getKey());
+        assertEquals(result.getValue(), subject.getRecord(11).getValue());
+        assertEquals(result.getInsertionTimestamp(), subject.getRecord(11).getTimestamp());
     }
 
     @Test
