@@ -33,10 +33,10 @@ public class Main {
 
         SkipList<Integer, String> skipList = new SkipList<>(new SkipListNode<>(11, "11", 4, Instant.now().toEpochMilli()), 4);
         KeyValueTable<Integer, String> table = new KeyValueTable<>(skipList, pathWal, wal, Integer.class, String.class);
-        HashMap<String, KeyValueTable<Integer, String>> knownTables = new HashMap<>();
+        HashMap<String, KeyValueTable<? extends Comparable<?>, ?>> knownTables = new HashMap<>();
         knownTables.put("users", table);
 
-        VirtualMachine<Integer, String> vm = new VirtualMachine<>(knownTables, new ObjectMapper());
+        VirtualMachine vm = new VirtualMachine(knownTables, new ObjectMapper());
 
         while (true) {
             IO.println(String.format("Please insert your command or use ctrl+d to terminate."));
