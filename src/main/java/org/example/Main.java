@@ -39,7 +39,7 @@ public class Main {
         VirtualMachine vm = new VirtualMachine(knownTables, new ObjectMapper());
 
         while (true) {
-            IO.println(String.format("Please insert your command or use ctrl+d to terminate."));
+            IO.println("Please insert your command or use ctrl+d to terminate.");
             String userResponse = scanner.next();
 
             SqlCommand<String, String> command = parser.parseSqlCommand(userResponse);
