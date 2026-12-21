@@ -17,7 +17,12 @@ import java.util.Optional;
 
 public class SqlCommandParser extends SqlcommandBaseListener {
 
+    ObjectMapper objectMapper;
+
+
     public SqlCommandParser() {
+        this.objectMapper = new ObjectMapper();
+
     }
 
     public SqlCommand<String, String> parseSqlCommand(String input) throws RuntimeException {
@@ -67,7 +72,6 @@ public class SqlCommandParser extends SqlcommandBaseListener {
     }
 
     public <K extends Comparable<? super K>, V> SqlCommand<K,V> parseArguments (SqlCommand<String, String> commandToParse, Class<K> keyType, Class<V> valueType) {
-        ObjectMapper objectMapper = new ObjectMapper();
 
         JavaType keyJavaType = objectMapper.getTypeFactory().constructType(keyType);
         JavaType valueJavaType = objectMapper.getTypeFactory().constructType(valueType);
