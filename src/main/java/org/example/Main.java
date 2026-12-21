@@ -45,9 +45,9 @@ public class Main {
             SqlCommand<String, String> command = parser.parseSqlCommand(userResponse);
 
             // table types should be propagated via VM
-            SqlCommand<Integer, String> fullyParsed = parser.parseArguments(command, table.getKeyClass(), table.getValueClass());
+            var fullyParsed = parser.parseArguments(command, table.getKeyClass(), table.getValueClass());
 
-            KeyValueTable<Integer, String>.DataRecord outcome = vm.execute(fullyParsed);
+            var outcome = vm.execute(fullyParsed);
 
             if (outcome != null) {
                 IO.println(outcome.getKey());
