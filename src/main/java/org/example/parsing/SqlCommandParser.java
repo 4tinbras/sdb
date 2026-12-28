@@ -71,7 +71,7 @@ public class SqlCommandParser extends SqlcommandBaseListener {
         }
     }
 
-    public <K extends Comparable<? super K>, V> SqlCommand<K,V> parseArguments (SqlCommand<String, String> commandToParse, Class<K> keyType, Class<V> valueType) {
+    public <K extends Comparable<? super K>, V> SqlCommand<K,V> parseArguments (SqlCommand<String, String> commandToParse, Class<? extends Comparable<?>> keyType, Class<?> valueType) {
 
         JavaType keyJavaType = objectMapper.getTypeFactory().constructType(keyType);
         JavaType valueJavaType = objectMapper.getTypeFactory().constructType(valueType);
