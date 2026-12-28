@@ -7,14 +7,14 @@ import java.io.IOException;
 import java.util.HashMap;
 
 @RequiredArgsConstructor
-public class VirtualMachine<K extends Comparable<? super K>, V> {
+public class VirtualMachine {
 
-    private final HashMap<String, KeyValueTable<K, V>> tables;
+    private final HashMap<String, KeyValueTable<? extends Comparable<?>, ?>> tables;
     private final ObjectMapper mapper;
 
-    public KeyValueTable<K, V>.DataRecord execute(final SqlCommand<K, V> command) throws IOException {
+    public <K extends Comparable<? super K>, V> KeyValueTable<K, V>.DataRecord execute(final SqlCommand<K, V> command) throws IOException {
 
-        KeyValueTable<K, V> table = tables.get(command.getTableName());
+        KeyValueTable<K, V> table = (KeyValueTable<K, V>) tables.get(command.getTableName());
 
         if (table == null) {
             throw new RuntimeException("Table " + command.getTableName() + " not found");
