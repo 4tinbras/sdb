@@ -41,13 +41,13 @@ class AppendOnlyLogTest {
 
         try (AppendOnlyLog<Integer, String> subject = new AppendOnlyLog<>(anotherTempDir.toPath(), new ObjectMapper(), maxFileSize);) {
             subject.writeToBuffer(
-                    new LogEntry<>(6, "very_long_string_so_that_it_eventually_got_pass_file_max_size", System.currentTimeMillis()),
+                    new LogEntry<>(6, "very_long_string_so_that_it_eventually_got_pass_file_max_size", Instant.now(clock).toEpochMilli()),
                     String.valueOf(Instant.now(clock).toEpochMilli()));
             subject.writeToBuffer(
-                    new LogEntry<>(7, "another_rather_lengthy_string_forcing_rolling_update_of_next_string_without_any_further_interaction", System.currentTimeMillis()),
+                    new LogEntry<>(7, "another_rather_lengthy_string_forcing_rolling_update_of_next_string_without_any_further_interaction", Instant.now(clock).toEpochMilli()),
                     String.valueOf(Instant.now(clock).toEpochMilli()));
             subject.writeToBuffer(
-                    new LogEntry<>(9, "another_rather_lengthy_string_successfully_forcing_rolling_update_without_any_further_interaction", System.currentTimeMillis()),
+                    new LogEntry<>(9, "another_rather_lengthy_string_successfully_forcing_rolling_update_without_any_further_interaction", Instant.now(clock).toEpochMilli()),
                     String.valueOf(Instant.now(clock).toEpochMilli()));
 
             List<LogEntry<Integer, String>> result = subject.readAllEntries();
