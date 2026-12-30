@@ -43,7 +43,7 @@ public class KeyValueTable<K extends Comparable<? super K>, V> {
 
         cacheTable.insert(key, value, epochTimestamp);
 
-        appendOnlyLog.writeToBuffer(new LogEntry<>(key, value));
+        appendOnlyLog.writeToBuffer(new LogEntry<>(key, value, epochTimestamp));
 
         return new DataRecord(key, value, epochTimestamp);
     }

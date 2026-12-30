@@ -10,4 +10,5 @@ import lombok.NoArgsConstructor;
 public class LogEntry<K, V> {
     private K key;
     private V value;
+    private long insertionTimestamp;
 }

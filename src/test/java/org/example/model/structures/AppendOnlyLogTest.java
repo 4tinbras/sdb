@@ -25,7 +25,7 @@ class AppendOnlyLogTest {
     @Test
     void givenFileSizeNotOverflowing_whenWriteToFile_thenWriteToCurrentFile() throws Exception {
         try (AppendOnlyLog<Integer, String> subject = new AppendOnlyLog<>(anotherTempDir.toPath(), new ObjectMapper(), 8192);) {
-            subject.writeToBuffer(new LogEntry<>(6, "temp"));
+            subject.writeToBuffer(new LogEntry<>(6, "temp", System.currentTimeMillis()));
 
             List<LogEntry<Integer, String>> result = subject.readAllEntries();
             LogEntry<Integer,String> insertedEntry =
@@ -41,11 +41,14 @@ class AppendOnlyLogTest {
 
         try (AppendOnlyLog<Integer, String> subject = new AppendOnlyLog<>(anotherTempDir.toPath(), new ObjectMapper(), maxFileSize);) {
             subject.writeToBuffer(
-                    new LogEntry<>(6, "very_long_string_so_that_it_eventually_got_pass_file_max_size"), String.valueOf(Instant.now(clock).toEpochMilli()));
+                    new LogEntry<>(6, "very_long_string_so_that_it_eventually_got_pass_file_max_size", System.currentTimeMillis()),
+                    String.valueOf(Instant.now(clock).toEpochMilli()));
             subject.writeToBuffer(
-                    new LogEntry<>(7, "another_rather_lengthy_string_forcing_rolling_update_of_next_string_without_any_further_interaction"), String.valueOf(Instant.now(clock).toEpochMilli()));
+                    new LogEntry<>(7, "another_rather_lengthy_string_forcing_rolling_update_of_next_string_without_any_further_interaction", System.currentTimeMillis()),
+                    String.valueOf(Instant.now(clock).toEpochMilli()));
             subject.writeToBuffer(
-                    new LogEntry<>(9, "another_rather_lengthy_string_successfully_forcing_rolling_update_without_any_further_interaction"), String.valueOf(Instant.now(clock).toEpochMilli()));
+                    new LogEntry<>(9, "another_rather_lengthy_string_successfully_forcing_rolling_update_without_any_further_interaction", System.currentTimeMillis()),
+                    String.valueOf(Instant.now(clock).toEpochMilli()));
 
             List<LogEntry<Integer, String>> result = subject.readAllEntries();
             assertEquals(1, result.size());
