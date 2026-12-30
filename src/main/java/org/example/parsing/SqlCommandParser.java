@@ -63,6 +63,13 @@ public class SqlCommandParser extends SqlcommandBaseListener {
 
                     yield parseInsertStatement(insertstmtCtx);
                 }
+                case SqlcommandParser.DeletestmtContext deletestmtCtx -> {
+                    if (deletestmtCtx.children.stream().anyMatch(child -> child instanceof ErrorNodeImpl)) {
+                        throw new RuntimeException("Invalid sql command string.");
+                    }
+
+                    yield parseDeleteStatement(deletestmtCtx);
+                }
                 default -> throw new RuntimeException("Invalid sql command string.");
             };
 
@@ -156,5 +163,25 @@ public class SqlCommandParser extends SqlcommandBaseListener {
                 Map.of(columns.getLast(), values.getLast().replaceAll("'", "")));
 
         return newCommand;
+    }
+
+    public SqlCommand<String, String> parseDeleteStatement(SqlcommandParser.DeletestmtContext ctx) {
+
+        String tableName = ctx.children.get(2).getText();
+
+        Optional<ParseTree> indexOfWhere = ctx.children.stream().filter(item -> item.getText().equals("WHERE")).findFirst();
+
+        if (indexOfWhere.isPresent()) {
+            //if table is key-value - take specialized where first
+            String objectId = ctx.where_id_clause().getChild(2).getText();
+
+            SqlCommand<String, String> newCommand = new SqlCommand<>(
+                    SqlCommand.CommandType.DELETE, tableName,
+                    null, null, Map.of("_ID", objectId), null);
+
+            return newCommand;
+        }
+
+        throw new UnsupportedOperationException("Delete statement supported only for key-value table");
     }
 }

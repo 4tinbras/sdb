@@ -121,4 +121,20 @@ class SqlCommandParserTest {
 
         assertThrows(RuntimeException.class, () -> parser.parseSqlCommand(validSqlInsertStmt));
     }
+
+    //_______________________________DELETE_TESTS_______________________________//
+
+    @Test
+    void givenValidDeleteStmt_whenParse_thenCorrect() {
+        String validSqlDeleteStmt = "DELETE FROM table WHERE _ID = 13";
+        SqlCommandParser parser = new SqlCommandParser();
+
+        SqlCommand initialCommand = parser.parseSqlCommand(validSqlDeleteStmt);
+
+        assertEquals(SqlCommand.CommandType.DELETE, initialCommand.getCommandType());
+        assertEquals("13", initialCommand.getKeyPredicates().get("_ID"));
+
+        SqlCommand<Integer, String> command = parser.parseArguments(initialCommand, Integer.class, String.class);
+        assertEquals(13, command.getKeyPredicates().get("_ID"));
+    }
 }
