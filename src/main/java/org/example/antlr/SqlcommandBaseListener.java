@@ -31,6 +31,18 @@ public class SqlcommandBaseListener implements SqlcommandListener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
+	@Override public void enterDeletestmt(SqlcommandParser.DeletestmtContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitDeletestmt(SqlcommandParser.DeletestmtContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
 	@Override public void enterSelectstmt(SqlcommandParser.SelectstmtContext ctx) { }
 	/**
 	 * {@inheritDoc}

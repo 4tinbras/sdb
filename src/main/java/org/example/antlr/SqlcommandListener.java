@@ -20,6 +20,16 @@ public interface SqlcommandListener extends ParseTreeListener {
 	 */
 	void exitSqlstmt(SqlcommandParser.SqlstmtContext ctx);
 	/**
+	 * Enter a parse tree produced by {@link SqlcommandParser#deletestmt}.
+	 * @param ctx the parse tree
+	 */
+	void enterDeletestmt(SqlcommandParser.DeletestmtContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link SqlcommandParser#deletestmt}.
+	 * @param ctx the parse tree
+	 */
+	void exitDeletestmt(SqlcommandParser.DeletestmtContext ctx);
+	/**
 	 * Enter a parse tree produced by {@link SqlcommandParser#selectstmt}.
 	 * @param ctx the parse tree
 	 */

@@ -8,6 +8,11 @@ sqlstmt
     : selectstmt
     | insertstmt
     | insertkeyvaluestmt
+    | deletestmt
+    ;
+
+deletestmt
+    : DELETE FROM selector WHERE (where_id_clause)? (where_generic_clause)*
     ;
 
 selectstmt
@@ -58,6 +63,7 @@ SELECT: 'SELECT';
 FROM: 'FROM';
 INSERT: 'INSERT';
 INTO: 'INTO';
+DELETE: 'DELETE';
 VALUES: 'VALUES';
 WHERE: 'WHERE';
 KEY_ID: '_ID';
