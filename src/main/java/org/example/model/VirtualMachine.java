@@ -32,6 +32,12 @@ public class VirtualMachine {
                 return table.saveRecord(key, command.getValuePredicates().get("_VALUE"));
             }
 
+            case DELETE -> {
+                var key = command.getKeyPredicates().get("_ID");
+                boolean val = table.deleteRecord(key);
+                return null;
+            }
+
             default -> {
                 throw new RuntimeException("Unknown command type: " + command.getCommandType());
             }

@@ -10,6 +10,7 @@ import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.eq;
@@ -35,7 +36,7 @@ class KeyValueTableTest {
         SkipList<Integer, String> skipList = Mockito.mock(SkipList.class);
         Mockito.when(skipList.search(eq(11))).thenReturn(null);
 
-        LogEntry<Integer, String> result = new LogEntry(11, "unlucky", System.currentTimeMillis());
+        LogEntry<Integer, String> result = new LogEntry(11, Optional.of("unlucky"), System.currentTimeMillis());
         AppendOnlyLog<Integer, String> wal = Mockito.mock(AppendOnlyLog.class);
         Mockito.when(wal.readAllEntries()).thenReturn(List.of(result));
 

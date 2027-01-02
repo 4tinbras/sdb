@@ -31,7 +31,7 @@ public class KeyValueTable<K extends Comparable<? super K>, V> {
             Optional<LogEntry<K, V>> entry = entries.stream().filter(item -> item.getKey().equals(comparisonKey)).findFirst();
 
             if (entry.isPresent()) {
-                return new DataRecord((K) entry.get().getKey(), (V) entry.get().getValue(), 0L);
+                return new DataRecord((K) entry.get().getKey(), (V) entry.get().getValue().get(), 0L);
             }
         }
 
@@ -43,9 +43,17 @@ public class KeyValueTable<K extends Comparable<? super K>, V> {
 
         cacheTable.insert(key, value, epochTimestamp);
 
-        appendOnlyLog.writeToBuffer(new LogEntry<>(key, value, epochTimestamp));
+        appendOnlyLog.writeToBuffer(new LogEntry<>(key, Optional.of(value), epochTimestamp));
 
         return new DataRecord(key, value, epochTimestamp);
+    }
+
+    public boolean deleteRecord(final K comparisonKey) throws IOException {
+        final long epochTimestamp = System.currentTimeMillis();
+
+        appendOnlyLog.writeToBuffer(new LogEntry<>(comparisonKey, Optional.empty(), epochTimestamp));
+
+        return cacheTable.delete(comparisonKey);
     }
 
 
